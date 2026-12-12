@@ -1,279 +1,108 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Điều khoản sử dụng - ViTai</title>
   <meta name="description" content="Điều khoản sử dụng dịch vụ và chính sách bản quyền phần mềm ViTai.">
   <link rel="icon" type="image/x-icon" href="assets/icon.ico">
-  
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="styles.css?v=4.5.0">
-  <style>
-    .legal-page-wrapper {
-      max-width: 860px;
-      margin: 120px auto 60px auto;
-      padding: 0 24px;
-      position: relative;
-      z-index: 10;
-    }
-    .legal-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--bg-surface-border);
-      border-radius: var(--radius-xl);
-      padding: 48px;
-      box-shadow: var(--shadow-lg);
-    }
-    .legal-header {
-      margin-bottom: 36px;
-      border-bottom: 1px solid var(--bg-card-border);
-      padding-bottom: 24px;
-    }
-    .legal-kicker {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent-primary);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 8px;
-      display: block;
-    }
-    .legal-title {
-      font-family: var(--font-display);
-      font-size: 36px;
-      font-weight: 800;
-      color: var(--text-white);
-      margin-bottom: 12px;
-    }
-    .legal-meta {
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-    .legal-section {
-      margin-bottom: 32px;
-    }
-    .legal-section h2 {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-white);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .legal-section p {
-      font-size: 15px;
-      color: var(--text-primary);
-      line-height: 1.7;
-      margin-bottom: 14px;
-    }
-    .legal-section ul {
-      padding-left: 24px;
-      margin-bottom: 14px;
-    }
-    .legal-section li {
-      font-size: 14.5px;
-      color: var(--text-primary);
-      line-height: 1.7;
-      margin-bottom: 8px;
-    }
-    .legal-placeholder-box {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px dashed #F59E0B;
-      padding: 16px 20px;
-      border-radius: var(--radius-md);
-      margin: 14px 0;
-      color: #FCD34D;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .legal-placeholder-box strong {
-      color: #F59E0B;
-    }
-    .back-nav-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--accent-primary);
-      font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 24px;
-    }
-    .back-nav-link:hover {
-      color: var(--accent-hover);
-      transform: translateX(-4px);
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1.0.3">
 </head>
 <body>
 
-  <!-- Background Ambient Glow & Grid -->
-  <div class="ambient-glow" aria-hidden="true">
-    <div class="glow-orb orb-primary"></div>
-    <div class="glow-orb orb-secondary"></div>
-    <div class="grid-overlay"></div>
-  </div>
-
-  <!-- NAVIGATION BAR (Rút gọn) -->
-  <header class="navbar" id="navbar">
-    <div class="nav-container">
-      <a href="index.html" class="nav-brand" aria-label="ViTai Trang chủ">
-        <div class="brand-logo-container">
-          <img src="assets/logo.png" alt="ViTai Logo" class="brand-logo-img" onerror="this.src='assets/icon.ico'">
-        </div>
-        <div class="brand-info">
-          <span class="brand-name">ViTai</span>
-          <span class="brand-version-pill" data-app-version-v>v4.5.0</span>
-        </div>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-brand">
+        <span class="brand-logo-wrap"><img src="assets/logo.png" alt="ViTai" onerror="this.src='assets/icon.ico'"></span>
+        <span>ViTai-Rust</span>
+        <span class="version-pill" data-rust-version>v1.0.0</span>
       </a>
       <div class="nav-actions">
-        <a href="index.html" class="btn-nav-primary">
-          <span>← Quay lại trang chủ</span>
-        </a>
+        <button type="button" class="btn btn-icon" id="btn-theme-toggle" title="Chuyển giao diện Sáng/Tối" aria-label="Chuyển giao diện Sáng/Tối"></button>
+        <a href="index.html" class="btn btn-primary btn-sm">Quay lại trang chủ</a>
       </div>
     </div>
   </header>
 
-  <!-- LEGAL CONTENT CONTAINER -->
-  <main class="legal-page-wrapper">
-    <a href="index.html" class="back-nav-link">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-      </svg>
-      Trở về trang chủ ViTai
-    </a>
+  <main class="legal-wrap">
+    <a href="index.html" class="legal-back">&lt;- Trở về trang chủ ViTai</a>
 
     <article class="legal-card">
       <header class="legal-header">
-        <span class="legal-kicker">ĐIỀU KHOẢN VÀ THỎA THUẬN</span>
+        <span class="kicker">Điều khoản và thỏa thuận</span>
         <h1 class="legal-title">Điều khoản sử dụng</h1>
-        <p class="legal-meta">Hiệu lực từ ngày 10/10/2026 • Áp dụng cho phần mềm ViTai</p>
+        <p class="legal-meta">Áp dụng cho phần mềm ViTai-Rust v1.0.0 và các bản phát hành chính thức</p>
       </header>
 
       <section class="legal-section">
         <h2>1. Chấp thuận điều khoản</h2>
-        <p>
-          Bằng việc tải về, cài đặt hoặc kích hoạt mã bản quyền phần mềm ViTai, bạn xác nhận đã đọc, hiểu và đồng ý tuân thủ toàn bộ các điều khoản được nêu dưới đây. Nếu bạn không đồng ý với bất kỳ phần nào của điều khoản này, vui lòng không sử dụng phần mềm.
-        </p>
-        <p>
-          <strong>Mục đích sử dụng:</strong> Bạn cam kết sử dụng phần mềm cho việc tự học, ôn tập kiến thức và tra cứu tài liệu cá nhân. Nghiêm cấm hành vi sử dụng phần mềm để gian lận trong các kỳ thi hoặc vi phạm quy chế của cơ sở đào tạo.
-        </p>
+        <p>Khi tải về, cài đặt hoặc kích hoạt bản quyền phần mềm ViTai, bạn đồng ý tuân thủ các điều khoản dưới đây. Bạn cam kết chỉ dùng phần mềm cho việc tự học, ôn tập và tra cứu tài liệu cá nhân; không dùng phần mềm để gian lận trong các kỳ thi hoặc vi phạm quy chế của cơ sở đào tạo.</p>
       </section>
 
       <section class="legal-section">
-        <h2>2. Chính sách bản quyền & Thiết bị hoạt động (Single Active Device)</h2>
-        <p>
-          Mỗi tài khoản ViTai áp dụng chính sách 01 thiết bị hoạt động tại một thời điểm (Single Active Device):
-        </p>
+        <h2>2. Chính sách bản quyền một thiết bị</h2>
         <ul>
-          <li><strong>Cơ chế Single Active Device:</strong> Mỗi tài khoản hoạt động trên 01 thiết bị tại một thời điểm (Single Active Device). Khi bạn đăng nhập trên máy tính mới, hệ thống sẽ tự động chuyển phiên hoạt động sang máy mới và đăng xuất thiết bị cũ (lưu ý: không chia sẻ tài khoản cho nhiều người cùng dùng chung để tránh bị khóa tự động).</li>
-          <li><strong>Đổi máy hoặc cài lại hệ điều hành:</strong> Bạn hoàn toàn chủ động đăng nhập và tiếp tục sử dụng trên thiết bị mới mà không cần thao tác thủ công phức tạp. Nếu gặp bất kỳ trục trặc nào về phiên đăng nhập hoặc cần hỗ trợ đặt lại liên kết, bạn có thể liên hệ qua máy chủ Discord chính thức của ViTai để được hỗ trợ nhanh chóng.</li>
-          <li><strong>Nghiêm cấm chia sẻ tài khoản:</strong> Hành vi cố tình chia sẻ tài khoản cho nhiều người sử dụng đồng thời hoặc can thiệp dịch ngược, sửa đổi mã nhị phân nhằm qua mặt cơ chế bản quyền sẽ dẫn đến việc khóa vĩnh viễn tài khoản mà không cần báo trước.</li>
+          <li>Mỗi tài khoản hoạt động trên 01 thiết bị tại một thời điểm. Khi đăng nhập trên máy tính mới, hệ thống tự chuyển phiên hoạt động sang máy mới và đăng xuất thiết bị cũ.</li>
+          <li>Không chia sẻ tài khoản cho nhiều người dùng đồng thời hoặc can thiệp dịch ngược nhằm vượt qua cơ chế bản quyền. Các tài khoản vi phạm có thể bị khóa mà không cần báo trước.</li>
         </ul>
       </section>
 
       <section class="legal-section">
         <h2>3. Gói dịch vụ và kích hoạt bản quyền</h2>
-        <p>
-          ViTai cung cấp 2 gói bản quyền chính thức. Việc kích hoạt được thực hiện trực tiếp bên trong ứng dụng ViTai thông qua cổng thanh toán tự động VietQR sau khi bạn tải về và đăng nhập tài khoản:
-        </p>
+        <p>Việc kích hoạt và gia hạn thực hiện trực tiếp trong ứng dụng qua cổng thanh toán tự động VietQR:</p>
         <ul>
-          <li><strong>Gói Vỏ (Cơ bản):</strong> Cho phép sử dụng các tính năng cơ bản của ViTai với Chế độ AI đơn (1 tài khoản). Mức giá: <strong>20.000 VNĐ / 1 Tuần</strong> (7 ngày) hoặc <strong>40.000 VNĐ / 1 Tháng</strong> (30 ngày).</li>
-          <li><strong>Gói Lõi (Core / Pro):</strong> Mở khóa trọn vẹn 100% tính năng ứng dụng (Chuỗi dự phòng AI Failover không giới hạn tài khoản, Kho tài liệu RAG BM25 phân nhóm môn học, Tùy biến giao diện chuyên sâu & Thư viện Ảnh học tập, Tối ưu Tốc độ & Trí nhớ Context, Đồng bộ Desktop). Mức giá: <strong>30.000 VNĐ / 1 Tuần</strong>, <strong>50.000 VNĐ / 1 Tháng</strong> hoặc <strong>420.000 VNĐ / Trọn đời</strong> (Vĩnh viễn).</li>
-          <li><strong>Chính sách Ưu đãi Mã giới thiệu:</strong> Người dùng khi nhập mã giới thiệu hợp lệ trong quá trình đăng ký kích hoạt sẽ được <strong>giảm trực tiếp 10.000 VNĐ</strong> vào tổng giá trị đơn hàng cho mọi gói dịch vụ. Đồng thời, chủ sở hữu mã giới thiệu sẽ nhận ngay <strong>ưu đãi giảm 5%</strong> áp dụng cho lần gia hạn tiếp theo.</li>
+          <li><strong>Gói Vỏ:</strong> 20.000 VNĐ / Tuần (7 ngày) hoặc 50.000 VNĐ / Tháng (30 ngày). Dùng 1 tài khoản AI, bôi đen, chụp ảnh câu hỏi, tự đưa chuột tới đáp án và nhớ câu đã hỏi.</li>
+          <li><strong>Gói Lõi:</strong> 30.000 VNĐ / Tuần, 50.000 VNĐ / Tháng hoặc 420.000 VNĐ / Trọn đời. Mở khóa toàn bộ tính năng gồm đổi nhiều tài khoản AI, tìm trong tài liệu trên máy, thư viện ảnh đã chụp và ẩn khung đáp án khi chia sẻ màn hình.</li>
+          <li><strong>Mã giới thiệu:</strong> Người nhập mã giới thiệu hợp lệ được giảm trực tiếp 10.000 VNĐ khi đăng ký; chủ mã nhận giảm 5% cho lần gia hạn kế tiếp.</li>
         </ul>
       </section>
 
       <section class="legal-section">
-        <h2>4. Chính sách hoàn tiền (Refund Policy)</h2>
-        <p>
-          ViTai áp dụng chính sách hoàn trả chi phí minh bạch với các điều kiện cụ thể sau:
-        </p>
+        <h2>4. Chính sách hoàn tiền</h2>
         <ul>
-          <li><strong>Thời hạn yêu cầu:</strong> Trong vòng <strong>03 (ba) ngày</strong> kể từ thời điểm giao dịch kích hoạt bản quyền thành công trong ứng dụng, áp dụng cho tất cả các gói dịch vụ (Tuần, Tháng và Trọn đời).</li>
-          <li><strong>Điều kiện áp dụng:</strong> Chỉ áp dụng khi có <strong>lỗi kỹ thuật xác nhận được từ phía ViTai</strong> (không thể cài đặt, không kích hoạt được bản quyền, hoặc ứng dụng không khởi động được trên cấu hình thiết bị đáp ứng yêu cầu kỹ thuật tối thiểu). Chính sách không áp dụng cho các lý do chủ quan cá nhân hoặc đánh giá về độ chính xác của câu trả lời từ các mô hình AI.</li>
-          <li><strong>Mức hoàn tiền:</strong> Hoàn trả 100% số tiền giao dịch đã thanh toán. Yêu cầu hoàn tiền được tiếp nhận và xử lý qua máy chủ Discord chính thức của ViTai.</li>
+          <li><strong>Thời hạn:</strong> Trong vòng 03 ngày kể từ khi giao dịch kích hoạt thành công trong ứng dụng.</li>
+          <li><strong>Điều kiện:</strong> Áp dụng khi có lỗi kỹ thuật xác nhận được từ phía ViTai (không kích hoạt được bản quyền hoặc không khởi động được trên máy đáp ứng cấu hình tối thiểu). Không áp dụng cho lý do chủ quan cá nhân hoặc đánh giá câu trả lời của mô hình AI.</li>
+          <li><strong>Mức hoàn:</strong> Hoàn 100% số tiền đã thanh toán qua kênh hỗ trợ Telegram chính thức.</li>
         </ul>
       </section>
 
       <section class="legal-section">
-        <h2>5. Giới hạn trách nhiệm & Quy định chống lạm dụng</h2>
-        <p>
-          ViTai là công cụ công nghệ trung lập hỗ trợ tra cứu tài liệu học tập, tổng hợp kiến thức và trích xuất câu hỏi dựa trên các mô hình ngôn ngữ lớn (LLM):
-        </p>
+        <h2>5. Giới hạn trách nhiệm</h2>
         <ul>
-          <li><strong>Độ chính xác của câu trả lời từ AI:</strong> Câu trả lời từ các mô hình AI mang tính tham khảo. Người dùng cần tự kiểm tra lại kiến thức trước khi áp dụng vào bài tập hoặc công việc.</li>
-          <li><strong>Cam kết mục đích sử dụng:</strong> ViTai phục vụ việc tự học và ôn tập kiến thức. Chúng tôi không hỗ trợ và nghiêm cấm hành vi sử dụng ViTai để gian lận trong các kỳ thi hoặc vi phạm quy chế của cơ sở giáo dục.</li>
-          <li><strong>Quyền đơn phương chấm dứt dịch vụ:</strong> ViTai bảo lưu toàn quyền khóa vĩnh viễn tài khoản và thu hồi bản quyền ngay lập tức (mà không hoàn tiền) nếu phát hiện hoặc nhận được báo cáo xác thực từ cơ quan chức năng, cơ sở giáo dục về việc người dùng sử dụng phần mềm vào hành vi vi phạm pháp luật hoặc gian lận khảo thí.</li>
-          <li><strong>Giới hạn trách nhiệm:</strong> Nhóm phát triển cung cấp phần mềm dưới dạng công cụ hỗ trợ học tập và không chịu trách nhiệm đối với các vi phạm quy chế thi cử do người dùng gây ra. Người dùng tự chịu trách nhiệm về hành vi sử dụng của mình.</li>
-          <li><strong>Chi phí API của bên thứ ba:</strong> Bản quyền ViTai không bao gồm chi phí hạn ngạch (token/credit) của các nhà cung cấp AI bên thứ ba (nếu bạn sử dụng tài khoản API key cá nhân có tính phí).</li>
+          <li>Câu trả lời từ các mô hình AI mang tính tham khảo; người dùng cần tự kiểm tra lại kiến thức trước khi áp dụng.</li>
+          <li>ViTai không chịu trách nhiệm đối với các vi phạm quy chế thi cử do người dùng gây ra.</li>
+          <li>Bản quyền ViTai không bao gồm chi phí hạn ngạch của bên cung cấp AI thứ ba nếu bạn dùng khóa API trả phí cá nhân.</li>
         </ul>
       </section>
 
       <section class="legal-section">
-        <h2>6. Kênh hỗ trợ & Liên hệ duy nhất</h2>
-        <p>
-          Mọi hỗ trợ kỹ thuật, yêu cầu chuyển đổi thiết bị, khiếu nại hoặc yêu cầu hoàn tiền của ViTai được tiếp nhận và xử lý qua <strong>kênh liên hệ chính thức và duy nhất</strong>:
-        </p>
-        <ul>
-          <li><strong>Máy chủ Discord Cộng Đồng ViTai:</strong> Đăng nhập và tham gia server Discord từ liên kết lời mời: <a href="https://discord.gg/nSqdh2Q5q" target="_blank" rel="noopener noreferrer" style="color: var(--accent-primary); font-weight: 700; text-decoration: underline;">https://discord.gg/nSqdh2Q5q</a></li>
-          <li><strong>Thời hạn xử lý:</strong> Yêu cầu hoàn tiền được tiếp nhận trong vòng 03 ngày kể từ khi kích hoạt (khi có lỗi kỹ thuật xác nhận từ ViTai); yêu cầu hỗ trợ kỹ thuật và bản quyền không giới hạn thời gian.</li>
-        </ul>
+        <h2>6. Kênh hỗ trợ chính thức</h2>
+        <p>Mọi yêu cầu hỗ trợ kỹ thuật, chuyển đổi thiết bị hoặc hoàn tiền được tiếp nhận qua Telegram chính thức: <a href="https://t.me/ViTai_0" target="_blank" rel="noopener noreferrer" class="legal-link">https://t.me/ViTai_0</a>.</p>
       </section>
     </article>
   </main>
 
-  <!-- FOOTER -->
   <footer class="footer">
-    <div class="section-container footer-content">
-      <div class="footer-brand-info">
-        <div class="footer-brand-logo">
-          <img src="assets/logo.png" alt="ViTai" class="brand-logo-img">
-          <span class="brand-name">ViTai</span>
+    <div class="container">
+      <div class="footer-bar">
+        <div class="footer-brand">
+          <img src="assets/logo.png" alt="ViTai">
+          <span><strong>ViTai-Rust</strong> © 2026 Vì Người Tài</span>
         </div>
-        <p class="footer-tagline">
-          Trợ lý AI hỗ trợ tra cứu và học tập cho sinh viên và người làm kỹ thuật.
-        </p>
-        <p class="footer-copyright">
-          © 2026 ViTai. Phát triển bởi nhóm <strong>Vì Người Tài</strong>.
-        </p>
+        <div class="footer-links">
+          <a href="test.html">Test thử</a>
+          <a href="https://t.me/ViTai_0" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a href="privacy.html">Quyền riêng tư</a>
+          <a href="terms.html">Điều khoản</a>
+        </div>
       </div>
-
-      <div class="footer-nav-col">
-        <h4>Tính năng chính</h4>
-        <a href="index.html#features">Bôi đen & quét ảnh</a>
-        <a href="index.html#features">Chế độ Thi & Ôn tập</a>
-        <a href="index.html#features">Kho tài liệu RAG BM25</a>
-        <a href="index.html#features">Chuỗi dự phòng AI</a>
-        <a href="index.html#performance">Hiệu năng Task Manager</a>
-      </div>
-
-      <div class="footer-nav-col">
-        <h4>Tài nguyên và hỗ trợ</h4>
-        <a href="index.html#download">Tải bản phát hành</a>
-        <a href="index.html#trust">Cảnh báo SmartScreen</a>
-        <a href="index.html#huong-dan">Hướng dẫn cài đặt & dùng</a>
-        <a href="index.html#hotkeys">Bảng phím tắt</a>
-        <a href="index.html#pricing">Gia hạn bản quyền</a>
-        <a href="index.html#faq">Câu hỏi thường gặp FAQ</a>
-        <a href="https://discord.gg/nSqdh2Q5q" target="_blank" rel="noopener noreferrer">Hỗ trợ qua Discord</a>
-      </div>
-
-      <div class="footer-nav-col">
-        <h4>Pháp lý & Điều khoản</h4>
-        <a href="privacy.html">Chính sách quyền riêng tư</a>
-        <a href="terms.html" style="color: var(--accent-primary); font-weight: 700;">Điều khoản sử dụng</a>
-      </div>
+      <p class="footer-note">Chỉ tải ViTai từ các liên kết trên trang này (GitHub Releases của <code>namtacozz/ViTai-Releases</code>). Phần mềm phục vụ tự học và tra cứu cá nhân.</p>
     </div>
   </footer>
 
-  <script src="app.js?v=4.5.0"></script>
+  <script src="app.js?v=1.0.3"></script>
 </body>
 </html>
-
