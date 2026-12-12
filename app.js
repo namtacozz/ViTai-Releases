@@ -1,753 +1,210 @@
 /**
- * ViTai v4.5.0 - Interactive Landing Page Engine
- * Incorporates Bencho UI Image Compare Slider, Scrollspy, VietQR modal, and OS detection.
- * Zero-dependency, modern ES6 vanilla JavaScript
+ * ViTai-Releases - Cozy Monoline Doodle Landing Page Script
+ * Handles Light/Dark theme toggle, interactive app screenshot showcase,
+ * mandatory disclaimer modal, and mobile navigation drawer.
  */
 
-const APP_VERSION = "4.5.0";
+const APP_VERSION = "1.0.0";
+const LEGACY_VERSION = "4.5.0";
+const THEME_STORAGE_KEY = "vitai_releases_theme";
 const DISCLAIMER_STORAGE_KEY = "vitai_disclaimer_accepted";
 
-document.addEventListener('DOMContentLoaded', () => {
-  renderAppVersion();
+const SCREENSHOT_VIEWS = {
+  ai: {
+    label: "Nguồn AI & Chuỗi dự phòng",
+    caption: "Quản lý nhiều tài khoản AI, theo dõi quota theo thời gian thực và tự xoay vòng khi hết lượt.",
+    light: "assets/screenshots/rust-ai-light.png",
+    dark: "assets/screenshots/rust-ai-dark.png",
+  },
+  settings: {
+    label: "Cài đặt & Vị trí đáp án",
+    caption: "Tùy chỉnh phím tắt, chế độ trả lời và chọn giữa Ghost Overlay ngay chuột hoặc tự di chuyển chuột tới A/B/C/D.",
+    light: "assets/screenshots/rust-settings-light.png",
+    dark: "assets/screenshots/rust-settings-dark.png",
+  },
+  stealth: {
+    label: "Trang phục tiến trình Windows",
+    caption: "6 mẫu tiến trình sử dụng icon trích trực tiếp từ hệ thống Windows 10/11, xem trước ngay trong giao diện.",
+    light: "assets/screenshots/rust-stealth-light.png",
+    dark: "assets/screenshots/rust-stealth-dark.png",
+  },
+  docs: {
+    label: "Tài liệu RAG BM25",
+    caption: "Lập chỉ mục PDF, DOCX, PPTX, TXT và Markdown ngay trên ổ cứng, không gửi file lên máy chủ ngoài.",
+    light: "assets/screenshots/rust-docs-light.png",
+    dark: "assets/screenshots/rust-docs-dark.png",
+  },
+  account: {
+    label: "Tài khoản & Bản quyền",
+    caption: "Xem gói Vỏ hoặc Lõi, quản lý thiết bị đăng nhập và gia hạn trực tiếp bằng VietQR trong ứng dụng.",
+    light: "assets/screenshots/rust-account-light.png",
+    dark: "assets/screenshots/rust-account-dark.png",
+  },
+};
+
+let currentViewKey = "ai";
+let previewTheme = "light";
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderVersions();
+  initTheme();
+  initShowcase();
   initDisclaimerModal();
-  initSmoothScroll();
-  initSubtleAnimations();
-  initBenchoImageCompare();
-  initPillsScrollspy();
   initMobileDrawer();
-  initHeaderScroll();
-  detectUserOS();
-  initVideoFacades();
 });
 
-/**
- * Render APP_VERSION across the document elements dynamically
- */
-function renderAppVersion() {
-  const versionTargets = document.querySelectorAll('[data-app-version]');
-  versionTargets.forEach(el => {
-    el.textContent = APP_VERSION;
-  });
-
-  const versionPrefixTargets = document.querySelectorAll('[data-app-version-v]');
-  versionPrefixTargets.forEach(el => {
+function renderVersions() {
+  document.querySelectorAll("[data-rust-version]").forEach((el) => {
     el.textContent = `v${APP_VERSION}`;
   });
+  document.querySelectorAll("[data-legacy-version]").forEach((el) => {
+    el.textContent = `v${LEGACY_VERSION}`;
+  });
 }
 
-/* --------------------------------------------------------------------------
-   MANDATORY FIRST-TIME DISCLAIMER MODAL
-   Enforces user responsibility confirmation before interacting with the site.
-   Escape and backdrop clicks disabled. Focus trapped inside modal.
-   -------------------------------------------------------------------------- */
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch (_) {}
+  return "light";
+}
+
+function applyPageTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  previewTheme = theme;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (_) {}
+  updateThemeButtons(theme);
+  renderShowcaseImage();
+}
+
+function updateThemeButtons(theme) {
+  const btn = document.getElementById("btn-theme-toggle");
+  if (btn) {
+    btn.setAttribute(
+      "title",
+      theme === "dark" ? "Chuyển sang nền Sáng (Milk Cream)" : "Chuyển sang nền Tối (Pure Black)"
+    );
+    btn.setAttribute(
+      "aria-label",
+      theme === "dark" ? "Chuyển sang nền sáng" : "Chuyển sang nền tối"
+    );
+    btn.innerHTML =
+      theme === "dark"
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+}
+
+function initTheme() {
+  const initial = getSavedTheme();
+  applyPageTheme(initial);
+
+  const btn = document.getElementById("btn-theme-toggle");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next =
+        document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyPageTheme(next);
+    });
+  }
+}
+
+function renderShowcaseImage() {
+  const entry = SCREENSHOT_VIEWS[currentViewKey] || SCREENSHOT_VIEWS.ai;
+  const img = document.getElementById("showcase-img");
+  const cap = document.getElementById("showcase-caption-text");
+  const modeBtn = document.getElementById("btn-preview-theme");
+
+  if (img) {
+    img.src = previewTheme === "dark" ? entry.dark : entry.light;
+    img.alt = `Giao diện ViTai-Rust v${APP_VERSION}: ${entry.label} (${previewTheme === "dark" ? "Tối" : "Sáng"})`;
+  }
+  if (cap) {
+    cap.textContent = entry.caption;
+  }
+  if (modeBtn) {
+    modeBtn.textContent = previewTheme === "dark" ? "Ảnh: Tối" : "Ảnh: Sáng";
+  }
+}
+
+function initShowcase() {
+  const tabs = document.querySelectorAll("[data-showcase-tab]");
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentViewKey = btn.getAttribute("data-showcase-tab") || "ai";
+      tabs.forEach((t) => t.classList.toggle("active", t === btn));
+      renderShowcaseImage();
+    });
+  });
+
+  const modeBtn = document.getElementById("btn-preview-theme");
+  if (modeBtn) {
+    modeBtn.addEventListener("click", () => {
+      previewTheme = previewTheme === "dark" ? "light" : "dark";
+      renderShowcaseImage();
+    });
+  }
+
+  renderShowcaseImage();
+}
+
 function initDisclaimerModal() {
-  const modal = document.getElementById('disclaimer-modal');
+  const modal = document.getElementById("disclaimer-modal");
   if (!modal) return;
 
-  // Check if previously accepted
   try {
-    const stored = localStorage.getItem(DISCLAIMER_STORAGE_KEY);
-    if (stored) {
-      modal.style.display = 'none';
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
+    if (localStorage.getItem(DISCLAIMER_STORAGE_KEY)) {
+      modal.classList.remove("active");
       return;
     }
-  } catch (e) {
-    // If localStorage unavailable, allow modal to proceed
-  }
+  } catch (_) {}
 
-  const acceptBtn = document.getElementById('disclaimer-accept-btn');
-  const confirmCheck = document.getElementById('disclaimer-confirm-check');
-  const termsLink = modal.querySelector('a');
+  const check = document.getElementById("disclaimer-confirm-check");
+  const acceptBtn = document.getElementById("disclaimer-accept-btn");
 
-  // Active consent binding: button is disabled until checkbox is checked
-  if (confirmCheck && acceptBtn) {
-    acceptBtn.disabled = !confirmCheck.checked;
-    confirmCheck.addEventListener('change', () => {
-      acceptBtn.disabled = !confirmCheck.checked;
+  document.body.style.overflow = "hidden";
+  modal.classList.add("active");
+
+  if (check && acceptBtn) {
+    acceptBtn.disabled = !check.checked;
+    check.addEventListener("change", () => {
+      acceptBtn.disabled = !check.checked;
     });
-  }
-
-  // Lock body scroll only while modal is visible
-  document.body.style.overflow = 'hidden';
-
-  // Display modal and trigger entrance transition
-  modal.style.display = 'flex';
-  void modal.offsetWidth; // Force reflow
-  modal.classList.add('active');
-
-  // Focus the checkbox or terms link
-  setTimeout(() => {
-    if (confirmCheck) {
-      confirmCheck.focus();
-    } else if (acceptBtn) {
-      acceptBtn.focus();
-    }
-  }, 60);
-
-  // Focus trap & Escape key blocker (capture phase)
-  function handleKeyDown(e) {
-    if (!modal.classList.contains('active')) return;
-
-    // Block Escape key unconditionally
-    if (e.key === 'Escape' || e.keyCode === 27) {
-      e.preventDefault();
-      e.stopPropagation();
-      return;
-    }
-
-    // Trap focus between focusable elements inside modal
-    if (e.key === 'Tab') {
-      const focusables = [termsLink, confirmCheck, acceptBtn].filter(el => el && !el.disabled);
-      if (focusables.length === 0) {
-        e.preventDefault();
-        return;
-      }
-
-      const firstEl = focusables[0];
-      const lastEl = focusables[focusables.length - 1];
-
-      if (e.shiftKey) {
-        if (document.activeElement === firstEl) {
-          e.preventDefault();
-          lastEl.focus();
-        }
-      } else {
-        if (document.activeElement === lastEl) {
-          e.preventDefault();
-          firstEl.focus();
-        }
-      }
-    }
-  }
-
-  window.addEventListener('keydown', handleKeyDown, true);
-
-  // Accept button click handler
-  if (acceptBtn) {
-    acceptBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (confirmCheck && !confirmCheck.checked) return;
-
-      // Store acceptance in localStorage with timestamp
+    acceptBtn.addEventListener("click", () => {
+      if (!check.checked) return;
       try {
-        localStorage.setItem(DISCLAIMER_STORAGE_KEY, JSON.stringify({
-          accepted: true,
-          timestamp: new Date().toISOString()
-        }));
-      } catch (err) {
-        console.warn('[ViTai Disclaimer] LocalStorage write failed:', err);
-      }
-
-      // Remove focus trap listener
-      window.removeEventListener('keydown', handleKeyDown, true);
-
-      // Restore scroll immediately and comprehensively
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-      if (typeof ScrollTrigger !== 'undefined') {
-        ScrollTrigger.refresh();
-      }
-
-      // Handle exit transition respecting prefers-reduced-motion
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      modal.classList.remove('active');
-      if (prefersReduced) {
-        modal.style.display = 'none';
-      } else {
-        setTimeout(() => {
-          modal.style.display = 'none';
-        }, 260);
-      }
+        localStorage.setItem(
+          DISCLAIMER_STORAGE_KEY,
+          JSON.stringify({ accepted: true, timestamp: new Date().toISOString() })
+        );
+      } catch (_) {}
+      modal.classList.remove("active");
+      document.body.style.overflow = "";
     });
   }
 }
 
-/* --------------------------------------------------------------------------
-   BENCHO IMAGE COMPARE COMPONENT
-   Draggable vertical slider comparing Dark and Light themes with snap buttons
-   -------------------------------------------------------------------------- */
-function initBenchoImageCompare() {
-  const widgets = document.querySelectorAll('.bencho-compare-widget');
-  if (!widgets.length) return;
+function initMobileDrawer() {
+  const drawer = document.getElementById("mobile-drawer");
+  const openBtn = document.getElementById("burger-trigger");
+  const closeBtn = document.getElementById("drawer-close");
+  if (!drawer || !openBtn || !closeBtn) return;
 
-  widgets.forEach((widget) => {
-    const viewport = widget.querySelector('.compare-viewport');
-    const clipLayer = widget.querySelector('.compare-layer-clip');
-    const divider = widget.querySelector('.compare-divider');
-    const handle = widget.querySelector('.divider-handle');
-    const snapButtons = widget.querySelectorAll('.snap-btn');
-
-    if (!viewport || !clipLayer || !divider) return;
-
-    let isDragging = false;
-    let currentPct = 50;
-
-    /**
-     * Updates the clip path and divider position
-     * @param {number} pct Percentage of Dark theme visible (0 to 100)
-     * @param {boolean} smooth If true, enables smooth CSS transition
-     */
-    function setSliderPosition(pct, smooth = false) {
-      // Clamp between 0 and 100
-      pct = Math.max(0, Math.min(100, pct));
-      currentPct = pct;
-
-      if (smooth) {
-        clipLayer.style.transition = 'clip-path 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
-        divider.style.transition = 'left 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
-        setTimeout(() => {
-          clipLayer.style.transition = '';
-          divider.style.transition = '';
-        }, 300);
-      } else {
-        clipLayer.style.transition = 'none';
-        divider.style.transition = 'none';
-      }
-
-      // clip-path: inset(top right bottom left) -> reveal dark theme from left
-      // When pct = 100: inset(0 0% 0 0) -> 100% Dark visible
-      // When pct = 50:  inset(0 50% 0 0) -> 50% Dark, 50% Light
-      // When pct = 0:   inset(0 100% 0 0) -> 0% Dark (100% Light visible)
-      const insetRight = (100 - pct).toFixed(2);
-      clipLayer.style.clipPath = `inset(0 ${insetRight}% 0 0)`;
-      clipLayer.style.webkitClipPath = `inset(0 ${insetRight}% 0 0)`;
-      divider.style.left = `${pct.toFixed(2)}%`;
-
-      if (handle) {
-        handle.setAttribute('aria-valuenow', Math.round(pct));
-      }
-
-      // Update active snap button if exact or near match
-      snapButtons.forEach(btn => {
-        const snapVal = parseFloat(btn.getAttribute('data-snap'));
-        if (Math.abs(pct - snapVal) < 3) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
-      });
-    }
-
-    /**
-     * Calculates percentage from pointer event
-     */
-    function updateFromPointer(e) {
-      const rect = viewport.getBoundingClientRect();
-      const clientX = e.clientX ?? (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
-      const offsetX = clientX - rect.left;
-      const pct = (offsetX / rect.width) * 100;
-      setSliderPosition(pct, false);
-    }
-
-    // Pointer events on the viewport (supports both mouse and touch)
-    viewport.addEventListener('pointerdown', (e) => {
-      // Avoid text selection or image drag
-      e.preventDefault();
-      isDragging = true;
-      viewport.setPointerCapture(e.pointerId);
-      viewport.style.cursor = 'ew-resize';
-      updateFromPointer(e);
-    });
-
-    viewport.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      e.preventDefault();
-      updateFromPointer(e);
-    });
-
-    const stopDragging = (e) => {
-      if (isDragging) {
-        isDragging = false;
-        try {
-          viewport.releasePointerCapture(e.pointerId);
-        } catch (_) {}
-      }
-    };
-
-    viewport.addEventListener('pointerup', stopDragging);
-    viewport.addEventListener('pointercancel', stopDragging);
-
-    // Keyboard support when handle is focused
-    if (handle) {
-      handle.setAttribute('tabindex', '0');
-      handle.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          setSliderPosition(currentPct - 5, true);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          setSliderPosition(currentPct + 5, true);
-        } else if (e.key === 'Home') {
-          e.preventDefault();
-          setSliderPosition(0, true);
-        } else if (e.key === 'End') {
-          e.preventDefault();
-          setSliderPosition(100, true);
-        }
-      });
-    }
-
-    // Snap buttons click handlers
-    snapButtons.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const snapVal = parseFloat(btn.getAttribute('data-snap'));
-        if (!isNaN(snapVal)) {
-          setSliderPosition(snapVal, true);
-        }
-      });
-    });
-
-    // Initialize with 50% split
-    setSliderPosition(50, false);
-  });
-}
-
-/* --------------------------------------------------------------------------
-   STICKY FEATURE PILLS SCROLLSPY
-   Highlights active feature pill based on scroll position
-   -------------------------------------------------------------------------- */
-function initPillsScrollspy() {
-  const pills = document.querySelectorAll('.feature-pill');
-  if (!pills.length) return;
-
-  const sections = [];
-  pills.forEach(pill => {
-    const targetId = pill.getAttribute('href');
-    if (targetId && targetId.startsWith('#')) {
-      const section = document.querySelector(targetId);
-      if (section) {
-        sections.push({ pill, section, id: targetId });
-      }
-    }
+  openBtn.addEventListener("click", () => {
+    drawer.classList.add("open");
+    document.body.style.overflow = "hidden";
   });
 
-  if (!sections.length) return;
-
-  const onScroll = () => {
-    const scrollPos = window.scrollY + 220; // Offset for navbar and sticky pill bar
-    let currentId = '';
-
-    for (let i = sections.length - 1; i >= 0; i--) {
-      const { section, id } = sections[i];
-      if (section.offsetTop <= scrollPos) {
-        currentId = id;
-        break;
-      }
-    }
-
-    if (!currentId && sections[0]) {
-      currentId = sections[0].id;
-    }
-
-    pills.forEach(pill => {
-      if (pill.getAttribute('href') === currentId) {
-        if (!pill.classList.contains('active')) {
-          pill.classList.add('active');
-          // Auto-scroll pill container into view on mobile
-          pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        }
-      } else {
-        pill.classList.remove('active');
-      }
-    });
+  const close = () => {
+    drawer.classList.remove("open");
+    document.body.style.overflow = "";
   };
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-}
-
-/* --------------------------------------------------------------------------
-   Mobile Drawer Navigation
-   -------------------------------------------------------------------------- */
-function initMobileDrawer() {
-  const burgerBtn = document.getElementById('burger-trigger');
-  const drawer = document.getElementById('mobile-drawer');
-  const closeBtn = document.getElementById('drawer-close');
-  const drawerLinks = document.querySelectorAll('.drawer-link');
-
-  if (!burgerBtn || !drawer) return;
-
-  function openDrawer() {
-    drawer.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeDrawer() {
-    drawer.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  burgerBtn.addEventListener('click', openDrawer);
-  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-
-  drawerLinks.forEach(link => {
-    link.addEventListener('click', closeDrawer);
-  });
-
-  // Close when clicking outside
-  document.addEventListener('click', (e) => {
-    if (drawer.classList.contains('open') && 
-        !drawer.contains(e.target) && 
-        !burgerBtn.contains(e.target)) {
-      closeDrawer();
-    }
+  closeBtn.addEventListener("click", close);
+  drawer.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", close);
   });
 }
-
-/* --------------------------------------------------------------------------
-   Header Blur & Shadow on Scroll
-   -------------------------------------------------------------------------- */
-function initHeaderScroll() {
-  const navbar = document.getElementById('navbar');
-  if (!navbar) return;
-
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 40) {
-      navbar.style.background = 'rgba(17, 18, 22, 0.95)';
-      navbar.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.45)';
-    } else {
-      navbar.style.background = 'rgba(17, 18, 22, 0.85)';
-      navbar.style.boxShadow = 'none';
-    }
-  }, { passive: true });
-}
-
-/* --------------------------------------------------------------------------
-   Simple Toast Notification
-   -------------------------------------------------------------------------- */
-function showToast(message) {
-  let toast = document.getElementById('vitai-toast');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'vitai-toast';
-    toast.style.cssText = `
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      background: #E0562D;
-      color: #ffffff;
-      padding: 12px 24px;
-      border-radius: 9999px;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(224, 86, 45, 0.45);
-      z-index: 4000;
-      opacity: 0;
-      transform: translateY(12px);
-      transition: all 0.25s ease;
-      pointer-events: none;
-    `;
-    document.body.appendChild(toast);
-  }
-
-  toast.textContent = message;
-  toast.style.opacity = '1';
-  toast.style.transform = 'translateY(0)';
-
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(12px)';
-  }, 2500);
-}
-
-/* --------------------------------------------------------------------------
-   OS Auto-Detection
-   -------------------------------------------------------------------------- */
-function detectUserOS() {
-  const heroDlBtn = document.getElementById('hero-dl-btn');
-  const drawerDlBtn = document.getElementById('drawer-dl-btn');
-  const winCard = document.getElementById('dl-card-windows');
-  const WIN_ICON_PATH = 'M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.801';
-
-  if (winCard) {
-    winCard.hidden = false;
-    winCard.removeAttribute('hidden');
-    winCard.style.display = 'flex';
-    winCard.style.opacity = '1';
-    winCard.style.visibility = 'visible';
-  }
-
-  if (heroDlBtn) {
-    const iconPath = heroDlBtn.querySelector('.cta-icon path');
-    if (iconPath) iconPath.setAttribute('d', WIN_ICON_PATH);
-    const mainText = heroDlBtn.querySelector('.cta-main');
-    const subText = heroDlBtn.querySelector('.cta-sub');
-    if (mainText) mainText.textContent = `Tải ViTai v${APP_VERSION} (Windows)`;
-    if (subText) subText.textContent = 'Bản 64-bit chạy ngay, không cần cài đặt';
-    heroDlBtn.href = `https://github.com/namtacozz/ViTai-Releases/releases/download/v${APP_VERSION}/ViTai-Windows-x64.zip`;
-    heroDlBtn.removeAttribute('download');
-  }
-
-  if (drawerDlBtn) {
-    drawerDlBtn.textContent = 'Tải về cho Windows x64';
-    drawerDlBtn.href = `https://github.com/namtacozz/ViTai-Releases/releases/download/v${APP_VERSION}/ViTai-Windows-x64.zip`;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   YOUTUBE VIDEO FACADE PATTERN (Enhanced Privacy & Lazy Loading)
-   Loads iframe on-demand using youtube-nocookie.com domain with zero upfront tracking.
-   -------------------------------------------------------------------------- */
-function loadVideoIframe(container, videoId, videoTitle) {
-  if (!container || !videoId || container.querySelector('iframe')) return;
-
-  const iframe = document.createElement('iframe');
-  iframe.setAttribute('src', `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`);
-  iframe.setAttribute('title', videoTitle || 'ViTai video');
-  iframe.setAttribute('frameborder', '0');
-  iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-  iframe.setAttribute('allowfullscreen', 'true');
-  iframe.classList.add('guide-video-iframe');
-
-  // Replace thumbnail and play button with active iframe
-  container.innerHTML = '';
-  container.appendChild(iframe);
-}
-
-function initVideoFacades() {
-  const facades = document.querySelectorAll('.guide-video-facade');
-  if (!facades.length) return;
-
-  facades.forEach((facade) => {
-    const videoId = facade.getAttribute('data-video-id');
-    const videoTitle = facade.getAttribute('data-video-title');
-    const playBtn = facade.querySelector('.guide-play-btn');
-
-    const handlePlay = (e) => {
-      e.preventDefault();
-      loadVideoIframe(facade, videoId, videoTitle);
-    };
-
-    if (playBtn) {
-      playBtn.addEventListener('click', handlePlay);
-    }
-
-    facade.addEventListener('click', (e) => {
-      if (e.target.closest('.guide-play-btn')) return;
-      handlePlay(e);
-    });
-  });
-}
-
-/* --------------------------------------------------------------------------
-   Native Smooth Scrolling Engine (100% reliable across all hardware & browsers)
-   -------------------------------------------------------------------------- */
-function initSmoothScroll() {
-  document.documentElement.style.scrollBehavior = 'smooth';
-}
-
-/* --------------------------------------------------------------------------
-   Purposeful & Subtle GSAP Animations (Linear / Raycast / Supabase style)
-   Strictly zero AI-slop: Fast (0.4-0.6s), transform/opacity only, trigger once.
-   -------------------------------------------------------------------------- */
-function initSubtleAnimations() {
-  // 1. Accessibility guard: if user prefers reduced motion, do not animate
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) {
-    console.info('[ViTai Animation] prefers-reduced-motion active: decorative animations disabled.');
-    return;
-  }
-
-  // Ensure GSAP is loaded
-  if (typeof gsap === 'undefined') return;
-
-  if (typeof ScrollTrigger !== 'undefined') {
-    gsap.registerPlugin(ScrollTrigger);
-  }
-
-  // --- A. HERO SECTION: SplitText Word Reveal ---
-  const heroHeading = document.querySelector('.hero-heading');
-  if (heroHeading) {
-    // If SplitText is available, stagger by WORDS (smooth and respectful of Vietnamese diacritics)
-    if (typeof SplitText !== 'undefined') {
-      try {
-        const split = new SplitText(heroHeading, { type: 'words', wordsClass: 'hero-word' });
-        gsap.from(split.words, {
-          opacity: 0,
-          y: 16,
-          duration: 0.55,
-          stagger: 0.04,
-          ease: 'power2.out',
-          clearProps: 'all',
-        });
-      } catch (e) {
-        // Fallback simple reveal
-        gsap.from(heroHeading, { opacity: 0, y: 16, duration: 0.6, ease: 'power2.out' });
-      }
-    } else {
-      gsap.from(heroHeading, { opacity: 0, y: 16, duration: 0.6, ease: 'power2.out' });
-    }
-
-    // Hero secondary elements soft fade
-    gsap.from('.hero-chip', { opacity: 0, y: 10, duration: 0.45, delay: 0.05, ease: 'power2.out' });
-    gsap.from('.hero-subtext', { opacity: 0, y: 12, duration: 0.5, delay: 0.15, ease: 'power2.out' });
-    gsap.from('.hero-cta-wrapper', { opacity: 0, y: 12, duration: 0.5, delay: 0.25, ease: 'power2.out' });
-    gsap.from('.hero-card-frame', { opacity: 0, y: 20, duration: 0.65, delay: 0.2, ease: 'power2.out' });
-  }
-
-  // --- B. HERO METRIC COUNT-UP ---
-  const countElements = document.querySelectorAll('.hero-metrics [data-count]');
-  if (countElements.length && typeof ScrollTrigger !== 'undefined') {
-    countElements.forEach((el) => {
-      const targetVal = parseFloat(el.getAttribute('data-count')) || 0;
-      const suffix = el.getAttribute('data-suffix') || '';
-      const counter = { val: 0 };
-
-      gsap.to(counter, {
-        val: targetVal,
-        duration: 0.8,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 92%',
-          once: true,
-        },
-        onUpdate: () => {
-          el.textContent = `${Math.round(counter.val)}${suffix}`;
-        },
-        onComplete: () => {
-          el.textContent = `${targetVal}${suffix}`;
-        },
-      });
-    });
-  }
-
-  // --- C. FEATURE SHOWCASE SECTIONS: Subtle Slide-In on Scroll (Trigger Once) ---
-  const featureArticles = document.querySelectorAll('.feature-detail-section');
-  if (featureArticles.length && typeof ScrollTrigger !== 'undefined') {
-    featureArticles.forEach((article) => {
-      const infoCol = article.querySelector('.feature-info-col');
-      const visualCol = article.querySelector('.feature-visual-col');
-
-      if (infoCol) {
-        gsap.from(infoCol, {
-          opacity: 0,
-          y: 22,
-          duration: 0.6,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: article,
-            start: 'top 82%',
-            once: true,
-          },
-          clearProps: 'all',
-        });
-      }
-
-      if (visualCol) {
-        gsap.from(visualCol, {
-          opacity: 0,
-          y: 22,
-          duration: 0.6,
-          delay: 0.1,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: article,
-            start: 'top 82%',
-            once: true,
-          },
-          clearProps: 'all',
-        });
-      }
-    });
-  }
-
-  // --- C2. GUIDE VIDEO CARDS ---
-  const guideCards = document.querySelectorAll('.guide-video-card');
-  if (guideCards.length && typeof ScrollTrigger !== 'undefined') {
-    gsap.from(guideCards, {
-      opacity: 0,
-      y: 20,
-      duration: 0.55,
-      stagger: 0.1,
-      ease: 'power2.out',
-      clearProps: 'all',
-      scrollTrigger: {
-        trigger: guideCards[0].parentElement,
-        start: 'top 85%',
-        once: true,
-      },
-    });
-  }
-
-  // --- BENTO CARDS ---
-  const bentoCards = document.querySelectorAll('.bento-card');
-  if (bentoCards.length && typeof ScrollTrigger !== 'undefined') {
-    gsap.from(bentoCards, {
-      opacity: 0,
-      y: 22,
-      duration: 0.55,
-      stagger: 0.08,
-      ease: 'power2.out',
-      clearProps: 'all',
-      scrollTrigger: {
-        trigger: bentoCards[0].parentElement,
-        start: 'top 85%',
-        once: true,
-      },
-    });
-  }
-
-  // --- TASK MANAGER MOCKUP ---
-  const tmMockup = document.querySelector('.tm-mockup-window');
-  if (tmMockup && typeof ScrollTrigger !== 'undefined') {
-    gsap.from(tmMockup, {
-      opacity: 0,
-      y: 24,
-      duration: 0.65,
-      ease: 'power2.out',
-      clearProps: 'all',
-      scrollTrigger: {
-        trigger: tmMockup,
-        start: 'top 85%',
-        once: true,
-      },
-    });
-  }
-
-  // --- D. PRICING CARDS ---
-  const pricingCards = document.querySelectorAll('.pricing-card');
-  if (pricingCards.length && typeof ScrollTrigger !== 'undefined') {
-    gsap.from(pricingCards, {
-      opacity: 0,
-      y: 20,
-      duration: 0.55,
-      stagger: 0.1,
-      ease: 'power2.out',
-      clearProps: 'all',
-      scrollTrigger: {
-        trigger: pricingCards[0].parentElement,
-        start: 'top 85%',
-        once: true,
-      },
-    });
-  }
-
-  // --- E. DISCORD COMMUNITY BANNER ---
-  const discordCard = document.querySelector('.discord-community-card');
-  if (discordCard && typeof ScrollTrigger !== 'undefined') {
-    gsap.from(discordCard, {
-      opacity: 0,
-      y: 18,
-      duration: 0.55,
-      ease: 'power2.out',
-      clearProps: 'all',
-      scrollTrigger: {
-        trigger: discordCard,
-        start: 'top 88%',
-        once: true,
-      },
-    });
-  }
-
-  // Refresh ScrollTrigger once full assets (fonts, images) settle
-  window.addEventListener('load', () => {
-    if (typeof ScrollTrigger !== 'undefined') {
-      ScrollTrigger.refresh();
-    }
-  });
-}
-

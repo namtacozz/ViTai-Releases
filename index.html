@@ -1,1045 +1,599 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>ViTai v4.5.0 - Trợ lý AI Ghost Overlay cho máy tính</title>
-  <meta name="description" content="ViTai v4.5.0: Trợ lý AI chuyên dụng cho Windows 10/11. Bôi đen lấy đáp án câu hỏi trắc nghiệm, tra cứu tài liệu học tập bằng RAG BM25 cục bộ, hỗ trợ chuỗi dự phòng đa tài khoản AI không gián đoạn.">
-  
-  <!-- Open Graph -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ViTai-Rust v1.0.0 - Trợ lý AI gọn nhẹ cho Windows</title>
+  <meta name="description" content="ViTai-Rust v1.0.0 viết lại bằng Rust và Tauri v2 cho Windows 10/11. Tra cứu nhanh bằng bôi đen hoặc chụp ảnh, tìm tài liệu RAG BM25 trên máy, hỗ trợ chuỗi tài khoản AI dự phòng.">
+
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ViTai v4.5.0 - Trợ lý AI Ghost Overlay cho máy tính">
-  <meta property="og:description" content="Khám phá các tính năng của ViTai v4.5.0 với giao diện so sánh trực quan Dark và Light theme.">
+  <meta property="og:title" content="ViTai-Rust v1.0.0 - Trợ lý AI cho Windows 10/11">
+  <meta property="og:description" content="Bản cài đặt gọn 3.45 MB với giao diện Cozy Sáng/Tối, Direct2D Ghost Overlay và chế độ tự di chuyển chuột tới đáp án.">
   <meta property="og:image" content="assets/logo.png">
-  <meta name="theme-color" content="#E0562D">
-  
+  <meta name="theme-color" content="#F7CA63">
+
   <link rel="icon" type="image/x-icon" href="assets/icon.ico">
-  
-  <!-- Fonts -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="styles.css?v=4.5.0">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
 </head>
 <body>
 
-  <!-- BẮT BUỘC: POPUP XÁC NHẬN TRÁCH NHIỆM KHI MỞ TRANG LẦN ĐẦU -->
-  <div id="disclaimer-modal" class="disclaimer-overlay" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title" style="display: none;">
+  <!-- Popup xác nhận trách nhiệm lần đầu mở trang -->
+  <div id="disclaimer-modal" class="disclaimer-overlay" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
     <div class="disclaimer-dialog">
-      <div class="disclaimer-icon-wrap" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          <path d="M12 8v4"/>
-          <path d="M12 16h.01"/>
-        </svg>
-      </div>
-
-      <h2 id="disclaimer-title" class="disclaimer-title">Cam kết sử dụng phần mềm</h2>
-
+      <h2 id="disclaimer-title">Cam kết sử dụng phần mềm</h2>
       <div class="disclaimer-body">
-        <p><strong>1. Mục đích học tập:</strong> ViTai là phần mềm hỗ trợ đọc tài liệu, phân tích câu hỏi và tự học trên máy tính. Phần mềm hoạt động độc lập và không can thiệp vào các hệ thống thi hay phần mềm giám sát khảo thí.</p>
-        <p><strong>2. Không sử dụng để gian lận:</strong> ViTai không được tạo ra cho mục đích gian lận thi cử. Bạn không được sử dụng phần mềm trong các bài kiểm tra hoặc kỳ thi có quy chế cấm sử dụng tài liệu bên ngoài.</p>
-        <p><strong>3. Trách nhiệm người dùng:</strong> Bạn tự chịu trách nhiệm về việc tuân thủ nội quy thi cử và quy định của nhà trường hoặc cơ quan khảo thí khi dùng phần mềm.</p>
+        <p><strong>1. Mục đích học tập:</strong> ViTai hỗ trợ đọc tài liệu, tra cứu câu hỏi và tự học trên máy tính. Phần mềm chạy độc lập và không can thiệp vào hệ thống thi hay phần mềm giám sát khảo thí.</p>
+        <p><strong>2. Không dùng để gian lận:</strong> ViTai không phục vụ mục đích gian lận thi cử. Bạn không được dùng phần mềm trong các bài kiểm tra hoặc kỳ thi có quy định cấm tài liệu bên ngoài.</p>
+        <p><strong>3. Trách nhiệm người dùng:</strong> Bạn tự chịu trách nhiệm về việc tuân thủ nội quy của nhà trường hoặc đơn vị tổ chức thi khi sử dụng phần mềm.</p>
       </div>
-
-      <p class="disclaimer-sub-note">
-        Xem toàn văn quy định tại <a href="terms.html" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a>
+      <p style="font-size: 0.88rem; color: var(--ink-muted);">
+        Xem toàn văn tại <a href="terms.html" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Điều khoản sử dụng</a>.
       </p>
-
-      <label class="disclaimer-checkbox-row" for="disclaimer-confirm-check">
+      <label class="disclaimer-check" for="disclaimer-confirm-check">
         <input type="checkbox" id="disclaimer-confirm-check">
-        <span>Tôi đã đọc điều khoản và cam kết dùng ViTai đúng mục đích học tập cá nhân.</span>
+        <span>Tôi đã đọc điều khoản và cam kết dùng ViTai đúng mục đích tự học cá nhân.</span>
       </label>
-
-      <div class="disclaimer-actions">
-        <button type="button" id="disclaimer-accept-btn" class="disclaimer-btn-accept" disabled>
-          Tôi đồng ý và tiếp tục
-        </button>
-      </div>
+      <button type="button" id="disclaimer-accept-btn" class="btn btn-primary btn-lg" style="width: 100%;" disabled>
+        Tôi đồng ý và tiếp tục
+      </button>
     </div>
   </div>
 
-  <!-- Background Ambient Glow & Grid -->
-  <div class="ambient-glow" aria-hidden="true">
-    <div class="glow-orb orb-primary"></div>
-    <div class="glow-orb orb-secondary"></div>
-    <div class="grid-overlay"></div>
-  </div>
-
-  <!-- NAVIGATION BAR -->
-  <header class="navbar" id="navbar">
-    <div class="nav-container">
-      <!-- Brand -->
-      <a href="#hero" class="nav-brand" aria-label="ViTai Trang chủ">
-        <div class="brand-logo-container">
-          <img src="assets/logo.png" alt="ViTai Logo" class="brand-logo-img" onerror="this.src='assets/icon.ico'">
-        </div>
-        <div class="brand-info">
-          <span class="brand-name">ViTai</span>
-          <span class="brand-version-pill" data-app-version-v>v4.5.0</span>
-        </div>
+  <!-- Thanh điều hướng -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#hero" class="nav-brand">
+        <span class="brand-logo-wrap">
+          <img src="assets/logo.png" alt="ViTai Logo" onerror="this.src='assets/icon.ico'">
+        </span>
+        <span>ViTai-Rust</span>
+        <span class="version-pill" data-rust-version>v1.0.0</span>
       </a>
 
-      <!-- Desktop Nav Items -->
-      <nav class="nav-menu" id="nav-menu">
+      <nav class="nav-links" aria-label="Điều hướng chính">
         <a href="#features" class="nav-link">Tính năng</a>
-        <a href="#performance" class="nav-link">Hiệu năng</a>
+        <a href="#compare" class="nav-link">So sánh bản mới</a>
         <a href="#hotkeys" class="nav-link">Phím tắt</a>
         <a href="#download" class="nav-link">Tải về</a>
-        <a href="#huong-dan" class="nav-link">Hướng dẫn</a>
         <a href="#pricing" class="nav-link">Bản quyền</a>
         <a href="#faq" class="nav-link">Hỏi đáp</a>
-        <a href="test.html" class="nav-link" style="color: var(--accent-hover); font-weight: 600;">Test thử</a>
+        <a href="test.html" class="nav-link nav-link-accent">Test thử</a>
       </nav>
 
-      <!-- Right CTAs -->
       <div class="nav-actions">
-        <a href="#download" class="btn-nav-primary">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 16L7 11H10V4H14V11H17L12 16ZM4 18H20V20H4V18Z"/>
-          </svg>
-          <span>Tải <span data-app-version-v>v4.5.0</span></span>
+        <button type="button" class="btn btn-icon" id="btn-theme-toggle" title="Chuyển giao diện Sáng/Tối" aria-label="Chuyển giao diện Sáng/Tối"></button>
+        <a href="https://github.com/namtacozz/ViTai-Releases/releases/download/rust-v1.0.0/ViTai-Rust-v1.0.0-windows-x64.zip" class="btn btn-primary btn-sm">
+          Tải <span data-rust-version>v1.0.0</span>
         </a>
-
-        <!-- Mobile Menu Trigger -->
-        <button class="burger-btn" id="burger-trigger" aria-label="Mở menu">
-          <span class="burger-line"></span>
-          <span class="burger-line"></span>
+        <button type="button" class="btn btn-icon burger-btn" id="burger-trigger" aria-label="Mở menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MOBILE DRAWER -->
+  <!-- Menu trên màn hình nhỏ -->
   <div class="mobile-drawer" id="mobile-drawer">
     <div class="drawer-header">
       <div class="nav-brand">
-        <img src="assets/logo.png" alt="ViTai" class="brand-logo-img">
-        <span class="brand-name">ViTai <span data-app-version-v>v4.5.0</span></span>
+        <span class="brand-logo-wrap"><img src="assets/logo.png" alt="ViTai"></span>
+        <span>ViTai-Rust <span data-rust-version>v1.0.0</span></span>
       </div>
-      <button class="drawer-close-btn" id="drawer-close" aria-label="Đóng menu">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
+      <button type="button" class="btn btn-icon" id="drawer-close" aria-label="Đóng menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div class="drawer-menu">
-      <a href="#features" class="drawer-item drawer-link">Tính năng nổi bật</a>
-      <a href="#performance" class="drawer-item drawer-link">Hiệu năng Task Manager</a>
-      <a href="#hotkeys" class="drawer-item drawer-link">Phím tắt và chuột</a>
-      <a href="#download" class="drawer-item drawer-link">Tải bản <span data-app-version-v>v4.5.0</span></a>
-      <a href="#huong-dan" class="drawer-item drawer-link">Hướng dẫn nhanh</a>
-      <a href="#pricing" class="drawer-item drawer-link">Bảng giá bản quyền</a>
-      <a href="#note" class="drawer-item drawer-link">Lời ngỏ từ nhóm</a>
-      <a href="#faq" class="drawer-item drawer-link">Câu hỏi thường gặp</a>
-      <a href="test.html" class="drawer-item drawer-link" style="color: var(--accent-hover); font-weight: 600;">Test thử ViTai (10 câu)</a>
+    <div class="drawer-links">
+      <a href="#features" class="drawer-link">Tính năng</a>
+      <a href="#compare" class="drawer-link">So sánh ViTai-Rust và bản cũ</a>
+      <a href="#hotkeys" class="drawer-link">Phím tắt mặc định</a>
+      <a href="#download" class="drawer-link">Tải về</a>
+      <a href="#pricing" class="drawer-link">Bản quyền &amp; Bảng giá</a>
+      <a href="#faq" class="drawer-link">Câu hỏi thường gặp</a>
+      <a href="test.html" class="drawer-link">Trang test thử (10 câu)</a>
     </div>
-    <div class="drawer-footer">
-      <a href="#download" class="btn-hero-primary w-full" id="drawer-dl-btn">Tải về cho Windows x64</a>
-    </div>
+    <a href="https://github.com/namtacozz/ViTai-Releases/releases/download/rust-v1.0.0/ViTai-Rust-v1.0.0-windows-x64.zip" class="btn btn-primary btn-lg" style="margin-top: auto;">
+      Tải ViTai-Rust v1.0.0 (3.45 MB)
+    </a>
   </div>
 
-  <!-- HERO SECTION -->
-  <section class="hero-section" id="hero">
-    <div class="section-container hero-grid">
-      
-      <!-- Cột Trái -->
-      <div class="hero-left">
-        <div class="hero-chip">
-          <span class="chip-dot"></span>
-          <span>Bản phát hành chính thức <strong data-app-version-v>v4.5.0</strong></span>
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>Bản chính thức mới: ViTai-Rust <span data-rust-version>v1.0.0</span></span>
         </div>
 
-        <h1 class="hero-heading">
-          Trợ lý AI Ghost Overlay.<br>
-          <span class="gradient-text">Gọn nhẹ và trực quan.</span>
-        </h1>
+        <h1 class="hero-title">ViTai được viết lại hoàn toàn bằng Rust và Tauri v2.</h1>
 
-        <p class="hero-subtext">
-          ViTai hiển thị khung đáp án nổi ngay trên màn hình khi bạn bôi đen câu hỏi hoặc quét vùng ảnh. Phần mềm tra cứu tài liệu học tập bằng thuật toán BM25 trực tiếp trên ổ cứng và tự động đổi tài khoản AI dự phòng nếu gặp lỗi giới hạn lượt dùng.
+        <p class="hero-desc">
+          Thay vì gói Python nặng gần 88 MB, ViTai-Rust đóng gói thành một tệp chạy duy nhất 7.25 MB (bản nén 3.45 MB) cho Windows 10 và 11. Ứng dụng hỗ trợ bôi đen câu hỏi, quét vùng ảnh, tìm giáo trình BM25 trực tiếp trên ổ cứng và xoay vòng nhiều tài khoản AI khi gặp lỗi giới hạn.
         </p>
 
-        <!-- Nút Tải Trực Tiếp -->
-        <div class="hero-cta-wrapper">
-          <a href="https://github.com/namtacozz/ViTai-Releases/releases/download/v4.5.0/ViTai-Windows-x64.zip" class="btn-hero-primary" id="hero-dl-btn">
-            <svg class="cta-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <div class="hero-cta-row">
+          <a href="https://github.com/namtacozz/ViTai-Releases/releases/download/rust-v1.0.0/ViTai-Rust-v1.0.0-windows-x64.zip" class="btn btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.801"/>
             </svg>
-            <div class="cta-text-group">
-              <span class="cta-main">Tải ViTai <span data-app-version-v>v4.5.0</span> (Windows)</span>
-              <span class="cta-sub">Bản 64-bit chạy ngay, không cần cài đặt</span>
-            </div>
+            <span>Tải ViTai-Rust v1.0.0 (Windows x64)</span>
           </a>
-
+          <a href="#download" class="btn btn-lg">Xem tùy chọn tải khác</a>
         </div>
 
-        <!-- Thông số kỹ thuật -->
-        <div class="hero-metrics">
-          <div class="metric-item">
-            <span class="metric-value">0.0%</span>
-            <span class="metric-label">CPU khi ở chế độ chờ</span>
-          </div>
-          <div class="metric-divider"></div>
-          <div class="metric-item">
-            <span class="metric-value">~5 ms</span>
-            <span class="metric-label">Tra cứu BM25 trên máy</span>
-          </div>
-          <div class="metric-divider"></div>
-          <div class="metric-item">
-            <span class="metric-value" data-count="360" data-suffix="°">360°</span>
-            <span class="metric-label">Bảng chọn màu HSV</span>
-          </div>
-          <div class="metric-divider"></div>
-          <div class="metric-item">
-            <span class="metric-value">Cục bộ</span>
-            <span class="metric-label">Lưu trữ API key trên máy</span>
-          </div>
-        </div>
-      </div>
+        <p class="hero-cta-meta">
+          Tệp <code>ViTai-Rust-v1.0.0-windows-x64.zip</code> (3.45 MB). Cần bản Python cũ? Xem <a href="#legacy-download">ViTai v4.5.0</a> bên dưới.
+        </p>
 
-      <!-- Cột Phải: Showcase Trang Chủ -->
-      <div class="hero-right">
-        <div class="hero-card-frame">
-          <div class="card-glass-header">
-            <div class="window-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <div class="window-title-tag">Bảng điều khiển trung tâm</div>
-            <div class="drag-hint-pill">Kéo thanh trượt để so sánh giao diện</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-val">7.25 MB</div>
+            <div class="metric-lbl">Kích thước tệp ViTai.exe đơn</div>
           </div>
-
-          <!-- Bencho Image Compare: Trang Chủ -->
-          <div class="bencho-compare-widget" data-compare="trang-chu">
-            <div class="compare-viewport">
-              <img src="assets/screenshots/trang-chu-light.png" alt="Trang chủ ViTai nền sáng" class="compare-layer layer-base" loading="eager">
-              
-              <div class="compare-layer-clip" style="clip-path: inset(0 50% 0 0);">
-                <img src="assets/screenshots/trang-chu-dark.png" alt="Trang chủ ViTai nền tối" class="compare-layer layer-overlay" loading="eager">
-              </div>
-
-              <div class="compare-divider" style="left: 50%;">
-                <div class="divider-line"></div>
-                <div class="divider-handle" aria-label="Thanh kéo so sánh theme" role="slider" aria-valuenow="50">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>
-                  </svg>
-                </div>
-              </div>
-
-              <div class="theme-label-tag tag-dark">
-                <span class="dot-indicator dark-dot"></span>
-                <span>Nền tối</span>
-              </div>
-              <div class="theme-label-tag tag-light">
-                <span class="dot-indicator light-dot"></span>
-                <span>Nền sáng</span>
-              </div>
-            </div>
-
-            <div class="compare-action-bar">
-              <div class="compare-caption">
-                Biểu đồ hạn ngạch theo thời gian thực, nút bật chế độ giải nhanh và trạng thái tài khoản AI
-              </div>
-              <div class="snap-buttons">
-                <button class="snap-btn" data-snap="100">100% Tối</button>
-                <button class="snap-btn active" data-snap="50">50 / 50</button>
-                <button class="snap-btn" data-snap="0">100% Sáng</button>
-              </div>
-            </div>
+          <div class="metric-card">
+            <div class="metric-val">~5 ms</div>
+            <div class="metric-lbl">Tra cứu BM25 trực tiếp trên máy</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">6 mẫu</div>
+            <div class="metric-lbl">Icon ngụy trang chuẩn Windows 10/11</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">0 icon</div>
+            <div class="metric-lbl">Khay hệ thống khi chạy ẩn</div>
           </div>
         </div>
       </div>
 
-    </div>
-  </section>
-
-  <!-- BENTO FEATURES GRID -->
-  <section class="bento-section" id="features">
-    <div class="section-container">
-      <div class="section-header-center">
-        <span class="section-kicker">TÍNH NĂNG CHÍNH</span>
-        <h2 class="section-title">Cách ViTai hoạt động trên máy tính của bạn</h2>
-        <p class="section-subtitle">Ứng dụng chạy nền, mở ra khi bạn nhấn phím tắt và đóng lại bằng phím Esc hoặc nhấp chuột ra ngoài.</p>
-      </div>
-
-      <div class="bento-grid">
-        <!-- 01. Bôi đen & Quét ảnh -->
-        <div class="bento-card">
-          <div class="bento-icon-wrap" style="--c1: #FF5722; --c2: #E0562D;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 7V4h16v3M9 20h6M12 4v16"/>
-            </svg>
+      <!-- Khung xem ảnh chụp thực tế của ứng dụng -->
+      <div class="showcase-card">
+        <div class="showcase-toolbar">
+          <div class="showcase-tabs" role="tablist" aria-label="Ảnh chụp màn hình ViTai-Rust">
+            <button type="button" class="tab-pill active" data-showcase-tab="ai">Nguồn AI</button>
+            <button type="button" class="tab-pill" data-showcase-tab="settings">Cài đặt</button>
+            <button type="button" class="tab-pill" data-showcase-tab="stealth">Trang phục</button>
+            <button type="button" class="tab-pill" data-showcase-tab="docs">Tài liệu RAG</button>
+            <button type="button" class="tab-pill" data-showcase-tab="account">Tài khoản</button>
           </div>
-          <div class="bento-content">
-            <h3>Bôi đen và quét ảnh</h3>
-            <p>Bôi đen đoạn văn bản trong trình duyệt hoặc file PDF rồi nhấn <code>Alt + Q</code>. Với câu hỏi có hình ảnh, sơ đồ hoặc đồ thị, bạn nhấn <code>Alt + S</code> để kéo khung chụp phần màn hình cần giải.</p>
-          </div>
+          <button type="button" class="showcase-theme-btn" id="btn-preview-theme">Ảnh: Sáng</button>
         </div>
-
-        <!-- 02. Chế độ Thi & Ôn tập -->
-        <div class="bento-card">
-          <div class="bento-icon-wrap" style="--c1: #2DD4BF; --c2: #0D9488;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 11 12 14 22 4"/>
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-            </svg>
-          </div>
-          <div class="bento-content">
-            <h3>Chế độ thi và ôn tập</h3>
-            <p>Chế độ thi chỉ hiện chữ cái đáp án (A, B, C, D) cho gọn màn hình. Chế độ ôn tập hiện thêm phần giải thích ngắn để bạn đối chiếu lại kiến thức.</p>
-          </div>
+        <div class="showcase-stage">
+          <img id="showcase-img" src="assets/screenshots/rust-ai-light.png" alt="Giao diện ViTai-Rust v1.0.0">
         </div>
-
-        <!-- 03. RAG BM25 Cục bộ -->
-        <div class="bento-card">
-          <div class="bento-icon-wrap" style="--c1: #38BDF8; --c2: #0284C7;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-          </div>
-          <div class="bento-content">
-            <h3>Tra cứu tài liệu bằng BM25</h3>
-            <p>Thả file giáo trình định dạng <code>.pdf</code>, <code>.docx</code>, <code>.txt</code> hoặc <code>.md</code> vào thư mục tài liệu. ViTai dùng thuật toán BM25 để tìm đoạn văn liên quan trong vài mili giây. Toàn bộ file lưu trên ổ cứng, không gửi lên mạng.</p>
-          </div>
-        </div>
-
-        <!-- 04. Chuỗi AI Failover -->
-        <div class="bento-card">
-          <div class="bento-icon-wrap" style="--c1: #A855F7; --c2: #7C3AED;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-          </div>
-          <div class="bento-content">
-            <h3>Đổi tài khoản AI khi nghẽn mạng</h3>
-            <p>Bạn có thể thêm nhiều khóa API (Gemini, OpenAI, Claude). Nếu một tài khoản hết hạn ngạch miễn phí hoặc máy chủ quá tải, ViTai tự chuyển sang tài khoản kế tiếp trong danh sách.</p>
-          </div>
-        </div>
-
-        <!-- 05. Tùy biến hiển thị 360° -->
-        <div class="bento-card">
-          <div class="bento-icon-wrap" style="--c1: #F59E0B; --c2: #D97706;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
-              <path d="M2 12h20"/>
-            </svg>
-          </div>
-          <div class="bento-content">
-            <h3>Tùy biến hiển thị và màu chữ</h3>
-            <p>Vòng chọn màu HSV 360 độ giúp chọn màu chữ rõ nét trên nền ứng dụng của bạn. Thanh trượt chỉnh độ trong suốt của khung đáp án, kích thước chữ 14px đến 32px và tùy chọn tự đóng sau 3 đến 15 giây hoặc bấm <code>Esc</code>.</p>
-          </div>
-        </div>
-
-        <!-- 06. Single Active Device -->
-        <div class="bento-card">
-          <div class="bento-icon-wrap" style="--c1: #FB7185; --c2: #E11D48;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-              <line x1="8" y1="21" x2="16" y2="21"/>
-              <line x1="12" y1="17" x2="12" y2="21"/>
-            </svg>
-          </div>
-          <div class="bento-content">
-            <h3>Đăng nhập trên máy tính mới</h3>
-            <p>Mỗi tài khoản hoạt động trên một máy tính tại một thời điểm. Khi bạn đăng nhập vào máy tính mới, hệ thống tự động chuyển phiên sang máy mới và đăng xuất máy cũ.</p>
-          </div>
+        <div class="showcase-caption">
+          <span id="showcase-caption-text">Quản lý nhiều tài khoản AI, theo dõi quota theo thời gian thực và tự xoay vòng khi hết lượt.</span>
+          <span class="version-pill">Ảnh thật từ app</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- PERFORMANCE TASK MANAGER MOCKUP -->
-  <section class="perf-section" id="performance">
-    <div class="section-container perf-container">
-      <div class="section-header-center">
-        <span class="section-kicker">HIỆU NĂNG NATIVE</span>
-        <h2 class="section-title">Gọn nhẹ khi chạy nền</h2>
-        <p class="section-subtitle">ViTai được tối ưu cho Windows 10 và 11, không nhúng trình duyệt web ngầm hay framework cồng kềnh. Ứng dụng chỉ tiêu thụ tài nguyên đúng lúc bạn gọi phím tắt.</p>
+  <!-- Tính năng cốt lõi -->
+  <section class="section section-band" id="features">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">Tính năng thực tế</span>
+        <h2 class="section-title">Các công cụ chính trong ViTai-Rust</h2>
+        <p class="section-lead">Mọi luồng xử lý từ bắt phím tắt, quét ảnh đến dựng lớp phủ Direct2D đều viết bằng Rust để giảm mức chiếm bộ nhớ và phản hồi ngay lập tức.</p>
       </div>
 
-      <!-- Task Manager Mockup Window -->
-      <div class="tm-mockup-window" role="img" aria-label="Bảng Task Manager hiển thị ViTai tiêu thụ 0.0% CPU và khoảng 45MB RAM">
-        <div class="tm-window-header">
-          <div class="tm-window-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-            <span>Task Manager (Trình quản lý tác vụ Windows)</span>
+      <div class="features-grid">
+        <article class="card feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </div>
-          <div class="tm-window-controls">
-            <span>─</span>
-            <span>□</span>
-            <span>✕</span>
+          <h3>Bôi đen, chụp ảnh và chọn cách trả lời</h3>
+          <p>Nhấn <code>Alt+Q</code> để lấy câu hỏi vừa bôi đen hoặc <code>Alt+S</code> để khoanh vùng màn hình. Bạn chọn được 3 kiểu trả lời (Thi trắc nghiệm, Ôn tập, Tự luận) và 2 cách hiển thị: khung chữ nổi Direct2D ngay cạnh trỏ chuột, hoặc để ứng dụng tự di chuyển trỏ chuột tới đúng vị trí đáp án A, B, C, D mà không bật khung nổi.</p>
+        </article>
+
+        <article class="card feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </div>
-        </div>
+          <h3>Chuỗi AI Failover nhiều tài khoản</h3>
+          <p>Kết nối OpenAI, Google Gemini, Anthropic Claude, DeepSeek, Groq, hoặc đăng nhập ChatGPT qua OAuth PKCE. Khi một tài khoản chạm giới hạn 429 hoặc lỗi máy chủ, ViTai tự chuyển sang tài khoản kế tiếp trong danh sách và đẩy kết quả theo luồng chữ thời gian thực.</p>
+        </article>
 
-        <div class="tm-tabs-bar">
-          <span class="tm-tab active">Processes (Tiến trình)</span>
-          <span class="tm-tab">Performance</span>
-          <span class="tm-tab">App history</span>
-          <span class="tm-tab">Startup</span>
-        </div>
+        <article class="card feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </div>
+          <h3>Kho tài liệu RAG BM25 trên ổ cứng</h3>
+          <p>Nạp giáo trình PDF, DOCX, PPTX, TXT và Markdown theo từng thư mục môn học. Bộ tìm kiếm BM25 chạy hoàn toàn trên máy tính, gắn kèm đoạn trích liên quan vào câu hỏi mà không tải tệp tài liệu của bạn lên máy chủ ngoài.</p>
+        </article>
 
-        <div class="tm-table-wrap">
-          <table class="tm-table">
-            <thead>
-              <tr>
-                <th>Tên tiến trình (App)</th>
-                <th>CPU</th>
-                <th>Bộ nhớ (RAM)</th>
-                <th>Ổ đĩa (Disk)</th>
-                <th>Mạng (Network)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <!-- ViTai Highlighted Row -->
-              <tr class="tm-row-highlight">
-                <td>
-                  <div class="tm-app-cell">
-                    <img src="assets/icon.ico" alt="ViTai" class="tm-app-icon" onerror="this.src='assets/logo.png'">
-                    <span><strong>ViTai.exe</strong> (Trợ lý AI Ghost Overlay)</span>
-                    <span class="tm-badge-highlight">Native</span>
-                  </div>
-                </td>
-                <td class="tm-val-zero">0.0%</td>
-                <td><strong>45.2 MB</strong></td>
-                <td>0 MB/s</td>
-                <td>0 Mbps</td>
-              </tr>
-              <!-- Dimmed comparison rows -->
-              <tr class="tm-row-dimmed">
-                <td>
-                  <div class="tm-app-cell">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
-                    <span>Trình duyệt web thông thường (36 tiến trình nền)</span>
-                  </div>
-                </td>
-                <td>2.8%</td>
-                <td>1,840 MB</td>
-                <td>0.1 MB/s</td>
-                <td>1.4 Mbps</td>
-              </tr>
-              <tr class="tm-row-dimmed">
-                <td>
-                  <div class="tm-app-cell">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
-                    <span>Ứng dụng đóng gói Electron cồng kềnh khác</span>
-                  </div>
-                </td>
-                <td>1.4%</td>
-                <td>420 MB</td>
-                <td>0 MB/s</td>
-                <td>0.2 Mbps</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <article class="card feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Trang phục chuẩn icon Windows và ẩn khay hệ thống</h3>
+          <p>Khi ẩn cửa sổ chính, ứng dụng chạy ngầm hoàn toàn không hiện biểu tượng ở khay hệ thống. Chế độ Trang phục cung cấp 6 mẫu tiến trình Windows (Runtime Broker, Service Host, COM Surrogate, Device Association, igfxEM Module, GameInput Host Service) dùng bộ icon trích trực tiếp từ Windows 10/11, kèm chống chụp màn hình <code>WDA_EXCLUDEFROMCAPTURE</code> và đồng bộ Virtual Desktop.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- So sánh ViTai-Rust v1.0.0 và bản Python v4.5.0 -->
+  <section class="section" id="compare">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">Đối chiếu phiên bản</span>
+        <h2 class="section-title">Khác biệt giữa ViTai-Rust v1.0.0 và ViTai v4.5.0</h2>
+        <p class="section-lead">Cả hai bản dùng chung tệp cấu hình <code>~/.vitai/config.json</code> và tài khoản bản quyền, nên bạn có thể nâng cấp hoặc quay lại bản cũ bất kỳ lúc nào.</p>
       </div>
 
-      <!-- 3 Key Bullets -->
-      <div class="perf-bullets-grid">
-        <div class="perf-bullet-item">
-          <h4>Khởi động nhanh</h4>
-          <p>Được đóng gói với bộ nạp nhị phân tối ưu, sẵn sàng phục vụ chỉ trong 0.8 giây sau khi mở tệp <code>ViTai.exe</code>.</p>
+      <div class="table-wrap">
+        <table class="cozy-table">
+          <thead>
+            <tr>
+              <th>Tiêu chí</th>
+              <th class="col-highlight">ViTai-Rust v1.0.0 (Bản chính)</th>
+              <th>ViTai v4.5.0 (Bản Python cũ)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Nền tảng lõi</strong></td>
+              <td class="col-highlight"><span class="badge badge-honey">Rust + Tauri v2 + Direct2D</span></td>
+              <td>Python + PySide6 / Qt</td>
+            </tr>
+            <tr>
+              <td><strong>Dung lượng gói tải</strong></td>
+              <td class="col-highlight"><strong>3.45 MB</strong> (tệp <code>ViTai.exe</code> đơn 7.25 MB)</td>
+              <td>87.9 MB (thư mục nhiều tệp phụ thuộc)</td>
+            </tr>
+            <tr>
+              <td><strong>Giao diện người dùng</strong></td>
+              <td class="col-highlight">Cozy Monoline Doodle (Sáng Milk Cream &amp; Tối Pure Black)</td>
+              <td>WinUI 3 cổ điển</td>
+            </tr>
+            <tr>
+              <td><strong>Hiển thị đáp án</strong></td>
+              <td class="col-highlight">Ghost Overlay ngay chuột hoặc tự di chuyển chuột tới A/B/C/D</td>
+              <td>Overlay hoặc di chuyển chuột</td>
+            </tr>
+            <tr>
+              <td><strong>Ngụy trang tiến trình</strong></td>
+              <td class="col-highlight">6 mẫu dùng icon chuẩn hệ thống Windows 10/11, đồng bộ cả icon cửa sổ</td>
+              <td>Bộ icon đóng gói cũ</td>
+            </tr>
+            <tr>
+              <td><strong>Yêu cầu hệ thống</strong></td>
+              <td class="col-highlight">Windows 10/11 64-bit (WebView2 có sẵn trên Windows)</td>
+              <td>Windows 10/11 64-bit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phím tắt mặc định -->
+  <section class="section section-band" id="hotkeys">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">Thao tác nhanh</span>
+        <h2 class="section-title">Bảng phím tắt mặc định</h2>
+        <p class="section-lead">Bạn có thể đổi toàn bộ các tổ hợp này sang phím khác hoặc nút chuột phụ trong mục Cài đặt.</p>
+      </div>
+
+      <div class="hotkeys-grid">
+        <div class="hotkey-card">
+          <div class="hotkey-keys"><span class="kbd">Alt</span> + <span class="kbd">Q</span></div>
+          <div class="hotkey-title">Giải câu hỏi đã bôi đen</div>
+          <div class="hotkey-desc">Đọc đoạn chữ đang chọn ở bất kỳ cửa sổ nào và trả về đáp án.</div>
         </div>
-        <div class="perf-bullet-item">
-          <h4>0.0% CPU ở chế độ chờ</h4>
-          <p>Khi bạn không bấm phím tắt, ViTai ở trạng thái nghỉ, không làm giảm FPS khi chơi game hay làm chậm tác vụ nặng.</p>
+        <div class="hotkey-card">
+          <div class="hotkey-keys"><span class="kbd">Alt</span> + <span class="kbd">S</span></div>
+          <div class="hotkey-title">Chụp ảnh Vision</div>
+          <div class="hotkey-desc">Khoanh vùng màn hình hoặc chụp toàn màn hình để AI đọc câu hỏi có hình ảnh.</div>
         </div>
-        <div class="perf-bullet-item">
-          <h4>Không cần quyền Admin</h4>
-          <p>Ứng dụng chạy độc lập trong thư mục người dùng, không can thiệp sâu hệ điều hành hay ghi đè Registry.</p>
+        <div class="hotkey-card">
+          <div class="hotkey-keys"><span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">V</span></div>
+          <div class="hotkey-title">Ẩn hoặc hiện cửa sổ chính</div>
+          <div class="hotkey-desc">Đóng hoặc mở lại giao diện cài đặt khi đang chạy ngầm.</div>
+        </div>
+        <div class="hotkey-card">
+          <div class="hotkey-keys"><span class="kbd">Alt</span> + <span class="kbd">T</span></div>
+          <div class="hotkey-title">Thử khung hiển thị</div>
+          <div class="hotkey-desc">Kiểm tra cỡ chữ, màu chữ và độ trong suốt của lớp phủ trước khi dùng.</div>
+        </div>
+        <div class="hotkey-card">
+          <div class="hotkey-keys"><span class="kbd">Alt</span> + <span class="kbd">K</span></div>
+          <div class="hotkey-title">Thoát khẩn cấp</div>
+          <div class="hotkey-desc">Tắt ngay ứng dụng và giải phóng toàn bộ hook phím tắt, chuột.</div>
+        </div>
+        <div class="hotkey-card">
+          <div class="hotkey-keys"><span class="kbd">Click chuột trái</span></div>
+          <div class="hotkey-title">Ẩn nhanh lớp phủ</div>
+          <div class="hotkey-desc">Nhấn chuột trái ở bất cứ đâu để đóng khung đáp án đang hiện.</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- BẢNG PHÍM TẮT -->
-  <section class="hotkeys-section" id="hotkeys">
-    <div class="section-container">
-      <div class="section-header-center">
-        <span class="section-kicker">THAO TÁC SỬ DỤNG</span>
-        <h2 class="section-title">Bảng phím tắt và thao tác chuột</h2>
-        <p class="section-subtitle">Các tổ hợp phím tắt được thiết kế thuận tay và tránh trùng với phím mặc định của hệ điều hành.</p>
+  <!-- Khu vực tải về -->
+  <section class="section" id="download">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">Tải xuống</span>
+        <h2 class="section-title">Chọn bản phát hành phù hợp</h2>
+        <p class="section-lead">Mọi tệp cài đặt được lưu trực tiếp trên GitHub Releases của repo này.</p>
       </div>
 
-      <div class="hotkey-table-card">
-        <div class="table-responsive">
-          <table class="bencho-table">
-            <thead>
-              <tr>
-                <th>Thao tác</th>
-                <th>Tên chức năng</th>
-                <th>Mô tả hoạt động</th>
-                <th>Đóng hoặc thoát</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="kbd">Alt</span> + <span class="kbd">Q</span></td>
-                <td><strong>Bôi đen lấy đáp án</strong></td>
-                <td>Bôi đen câu hỏi rồi bấm phím để gửi sang AI và hiện khung đáp án mỏng nhẹ</td>
-                <td>Nhấn phím <code>Esc</code> hoặc bấm chuột ra ngoài</td>
-              </tr>
-              <tr>
-                <td><span class="kbd">Alt</span> + <span class="kbd">S</span></td>
-                <td><strong>Quét vùng màn hình</strong></td>
-                <td>Kéo chuột chọn vùng câu hỏi dạng hình ảnh hoặc tài liệu scan để đọc chữ và giải</td>
-                <td>Nhấn <code>Esc</code> để hủy kéo khung</td>
-              </tr>
-              <tr>
-                <td><span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">V</span></td>
-                <td><strong>Mở bảng cài đặt</strong></td>
-                <td>Mở cửa sổ chỉnh cấu hình hệ thống, danh sách tài khoản AI và thư mục tài liệu RAG</td>
-                <td>Nhấn <code>Esc</code> hoặc nút Đóng</td>
-              </tr>
-              <tr>
-                <td><span class="kbd">Nhấp đúp chuột</span></td>
-                <td><strong>Sao chép nhanh</strong></td>
-                <td>Nhấp đúp chuột vào khung đáp án để sao chép toàn bộ nội dung vào bộ nhớ tạm</td>
-                <td>Thông báo tự biến mất sau 1 giây</td>
-              </tr>
-              <tr>
-                <td><span class="kbd">Nhả chuột (Chế độ giải nhanh)</span></td>
-                <td><strong>Tự động gửi câu hỏi</strong></td>
-                <td>Khi bật chế độ giải nhanh, chỉ cần bôi đen xong và nhả chuột là câu hỏi được gửi đi ngay</td>
-                <td>Không cần bấm thêm phím tắt</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MỤC TẢI VỀ -->
-  <section class="download-section" id="download">
-    <div class="section-container">
-      
-      <div class="section-header-center">
-        <span class="section-kicker">BẢN CÀI ĐẶT</span>
-        <h2 class="section-title">Tải ViTai bản mới nhất</h2>
-        <p class="section-subtitle">Tải bản chạy trực tiếp đã đóng gói sẵn thư viện, không cần cài đặt môi trường lập trình.</p>
-      </div>
-
-      <div class="download-cards-grid">
-        
-        <!-- Windows Card -->
-        <div class="download-card featured-download" id="dl-card-windows">
-          <div class="download-badge">Khuyên dùng cho Windows</div>
-          <div class="dl-os-row">
-            <div class="dl-os-icon win-icon">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.801"/>
-              </svg>
+      <div class="download-stack">
+        <!-- Bản tải chính: ViTai-Rust v1.0.0 -->
+        <div class="card card-highlight dl-primary-card">
+          <div>
+            <div class="dl-title-row">
+              <h3>ViTai-Rust <span data-rust-version>v1.0.0</span></h3>
+              <span class="badge badge-matcha">Bản chính khuyên dùng</span>
             </div>
-            <div>
-              <h3 class="dl-title">Windows 10 / 11 (64-bit)</h3>
-              <p class="dl-sub">Bản chạy ngay v4.5.0, không cần cài Python</p>
-            </div>
-          </div>
-
-          <div class="dl-specs-box">
-            <div class="spec-item">
-              <span>Tên tệp:</span>
-              <strong>ViTai-Windows-x64.zip</strong>
-            </div>
-            <div class="spec-item">
-              <span>Dung lượng nén:</span>
-              <strong>Khoảng 82 MB</strong>
-            </div>
-            <div class="spec-item">
-              <span>Thư viện hệ thống:</span>
-              <strong>Đã tối ưu bộ nạp thư viện động, khởi động ổn định trên Windows 10 và 11</strong>
-            </div>
-            <div class="spec-item">
-              <span>Thời gian khởi động:</span>
-              <strong>Dưới 1 giây sau khi bấm mở</strong>
-            </div>
-          </div>
-
-          <div class="dl-btn-group">
-            <a href="https://github.com/namtacozz/ViTai-Releases/releases/download/v4.5.0/ViTai-Windows-x64.zip" class="btn-dl-primary">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.949-1.801"/>
-              </svg>
-              <span>Tải trực tiếp ViTai-Windows-x64.zip</span>
+            <p style="color: var(--ink-secondary); font-size: 0.96rem;">
+              Phiên bản viết lại hoàn toàn bằng Rust và Tauri v2. Giải nén ra một tệp <code>ViTai.exe</code> duy nhất, khởi động nhanh và tiêu thụ rất ít RAM.
+            </p>
+            <ul class="dl-meta-list">
+              <li>Hệ điều hành: Windows 10 / 11 (64-bit)</li>
+              <li>Dung lượng tải: <code>3.45 MB</code> (.zip)</li>
+              <li>Tệp chạy đơn: <code>7.25 MB</code></li>
+              <li>Phát hành: Tag <code>rust-v1.0.0</code></li>
+            </ul>
+            <a href="https://github.com/namtacozz/ViTai-Releases/releases/download/rust-v1.0.0/ViTai-Rust-v1.0.0-windows-x64.zip" class="btn btn-primary btn-lg">
+              Tải ViTai-Rust v1.0.0 (3.45 MB)
             </a>
           </div>
 
-          <p class="dl-guide-note">
-            Hướng dẫn: Tải tệp <code>.zip</code> trực tiếp về máy, giải nén vào thư mục bạn chọn rồi mở tệp <code>ViTai.exe</code> để dùng ngay.
-          </p>
-
-          <div class="dl-disclaimer-box">
-            <p><strong>Lưu ý:</strong> ViTai phục vụ mục đích tự học và tra cứu tài liệu học tập. Người dùng tự chịu trách nhiệm về việc tuân thủ quy chế thi và kiểm tra của cơ sở đào tạo khi sử dụng phần mềm.</p>
-          </div>
-        </div>
-
-          </div>
-
-
-      <!-- TRUNG TÂM TIN CẬY & VƯỢT QUA CẢNH BÁO WINDOWS -->
-      <div class="trust-center-box" id="trust">
-        <div class="trust-header">
-          <span class="warn-tag">HƯỚNG DẪN MỞ FILE</span>
-          <h3 class="trust-title">Cách mở phần mềm khi gặp màn hình Windows SmartScreen</h3>
-          <p class="trust-desc">Phần mềm chưa đăng ký chứng chỉ số thương mại của Microsoft nên trình duyệt và Windows Defender có thể hiện thông báo bảo vệ lần đầu mở. Bạn chỉ cần thực hiện các thao tác dưới đây:</p>
-        </div>
-
-        <div class="warn-grid">
-          <!-- Cột 1: Trình duyệt -->
-          <div class="warn-card">
-            <span class="warn-tag">BƯỚC 1: TRÊN TRÌNH DUYỆT (CHROME / EDGE / BRAVE)</span>
-            <h4>"File isn't commonly downloaded" (Tệp không phổ biến)</h4>
-            <ol class="warn-steps">
-              <li>Trong thanh tải xuống của trình duyệt, nhấp vào dấu ba chấm <strong>...</strong> (hoặc <strong>Xem thêm</strong>).</li>
-              <li>Chọn <strong>Keep</strong> (Giữ lại).</li>
-              <li>Nhấp vào <strong>Show more</strong> rồi chọn <strong>Keep anyway</strong> (Vẫn giữ lại tệp).</li>
-            </ol>
-          </div>
-
-          <!-- Cột 2: Windows Defender SmartScreen -->
-          <div class="warn-card">
-            <span class="warn-tag">BƯỚC 2: KHI MỞ TRÊN WINDOWS</span>
-            <h4>"Windows protected your PC" (Windows đã bảo vệ PC của bạn)</h4>
-            <ol class="warn-steps">
-              <li>Nhấp chuột phải vào <code>ViTai-Windows-x64.zip</code>, chọn <strong>Extract All</strong> (Giải nén tất cả).</li>
-              <li>Khi mở <code>ViTai.exe</code>, nếu màn hình xanh SmartScreen xuất hiện, nhấp vào liên kết gạch chân: <strong>More info</strong> (Thông tin khác).</li>
-              <li>Nhấp nút <strong>Run anyway</strong> (Vẫn chạy). ViTai sẽ khởi động ngay.</li>
+          <div class="dl-steps-box">
+            <h4>Cách mở nhanh trên Windows</h4>
+            <ol>
+              <li>Tải và giải nén tệp <code>ViTai-Rust-v1.0.0-windows-x64.zip</code> vào một thư mục riêng.</li>
+              <li>Mở tệp <code>ViTai.exe</code>. Nếu Windows SmartScreen hỏi xác nhận, chọn <strong>More info</strong> rồi bấm <strong>Run anyway</strong>.</li>
+              <li>Đăng nhập tài khoản, thêm khóa API AI hoặc kết nối Codex OAuth rồi dùng phím tắt.</li>
             </ol>
           </div>
         </div>
 
-        <!-- Why you can trust -->
-        <div class="why-trust-list">
-          <h4 class="why-trust-title">Lưu ý về tính an toàn của phần mềm</h4>
-          <ul>
-            <li><strong>Kiểm tra trên VirusTotal:</strong> Mọi bản phát hành đều được quét tự động qua các công cụ diệt virus phổ biến (Microsoft Defender, Kaspersky, Bitdefender).</li>
-            <li><strong>Không cần quyền Administrator:</strong> ViTai chạy ở quyền người dùng thông thường, không can thiệp Registry hay tệp hệ thống. Bạn có thể xóa ứng dụng bất cứ lúc nào bằng cách xóa thư mục.</li>
-            <li><strong>Dữ liệu lưu trên máy:</strong> Tài liệu giáo trình trong kho RAG và lịch sử hỏi đáp được lưu trực tiếp tại máy tính của bạn, không gửi lên máy chủ bên ngoài.</li>
-            <li><strong>Cảnh báo SmartScreen:</strong> Khi số lượng người tải và sử dụng tăng dần, hệ thống của Microsoft sẽ tự động ghi nhận phần mềm an toàn.</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Discord Community Hub Banner -->
-      <div class="discord-community-card">
-        <div class="discord-card-left">
-          <div class="discord-icon-badge">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-            </svg>
-          </div>
-          <div class="discord-card-text">
-            <h3 class="discord-card-title">Tham gia cộng đồng ViTai trên Discord</h3>
-            <p class="discord-card-desc">
-              Nhận hỗ trợ kỹ thuật, thông báo cập nhật mới và giải đáp mọi câu hỏi. Cần hỗ trợ kích hoạt bản quyền? Tham gia Discord để được hỗ trợ trực tiếp.
+        <!-- Bản tùy chọn phụ bên dưới: ViTai v4.5.0 -->
+        <div class="dl-legacy-card" id="legacy-download">
+          <div class="dl-legacy-info">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px;">
+              <h3>ViTai <span data-legacy-version>v4.5.0</span> (Bản Python cũ)</h3>
+              <span class="badge badge-muted">Tùy chọn phụ</span>
+            </div>
+            <p>
+              Dành cho máy Windows chưa có sẵn Microsoft Edge WebView2 hoặc người dùng muốn giữ giao diện WinUI 3 bản Python trước đây. Dung lượng tải <code>87.9 MB</code> (<code>ViTai-v4.5.0-windows-x64.zip</code>).
             </p>
           </div>
-        </div>
-        <div class="discord-card-right">
-          <a href="https://discord.gg/nSqdh2Q5q" target="_blank" rel="noopener noreferrer" class="btn-discord-join">
-            <span>Tham gia máy chủ Discord</span>
-            <span>→</span>
+          <a href="https://github.com/namtacozz/ViTai-Releases/releases/download/v4.5.0/ViTai-v4.5.0-windows-x64.zip" class="btn">
+            Tải ViTai v4.5.0 (87.9 MB)
           </a>
         </div>
       </div>
-
     </div>
   </section>
 
-  <!-- MỤC HƯỚNG DẪN NHANH -->
-  <section class="guide-section" id="huong-dan">
-    <div class="section-container">
-      <div class="section-header-center">
-        <span class="section-kicker">HƯỚNG DẪN NHANH</span>
-        <h2 class="section-title">Xem cách cài đặt và sử dụng</h2>
-        <p class="section-subtitle">Chỉ mất vài phút để bắt đầu với ViTai.</p>
-      </div>
-      <div class="guide-video-grid">
-        <!-- Thẻ 1: Hướng dẫn cài đặt -->
-        <div class="guide-video-card">
-          <div class="guide-card-header">
-            <h3 class="guide-video-title">Hướng dẫn cài đặt</h3>
-            <p class="guide-video-desc">Tải về và khởi động ViTai chỉ trong 2 phút</p>
-          </div>
-          <div class="guide-video-facade" id="video-facade-install" data-video-id="AmC2SvJ9fPY" data-video-title="ViTai - Hướng dẫn cài đặt">
-            <img 
-              src="https://i.ytimg.com/vi/AmC2SvJ9fPY/maxresdefault.jpg" 
-              onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/AmC2SvJ9fPY/hqdefault.jpg';" 
-              alt="Thumbnail video Hướng dẫn cài đặt ViTai" 
-              class="guide-video-thumb" 
-              loading="lazy"
-            >
-            <button type="button" class="guide-play-btn" aria-label="Phát video Hướng dẫn cài đặt">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </button>
-            <noscript>
-              <a href="https://www.youtube.com/watch?v=AmC2SvJ9fPY" target="_blank" rel="noopener noreferrer" class="guide-noscript-link">
-                Xem video trên YouTube
-              </a>
-            </noscript>
-          </div>
-        </div>
-
-        <!-- Thẻ 2: Hướng dẫn sử dụng -->
-        <div class="guide-video-card">
-          <div class="guide-card-header">
-            <h3 class="guide-video-title">Hướng dẫn sử dụng</h3>
-            <p class="guide-video-desc">Bôi đen câu hỏi, nhận đáp án tức thì</p>
-          </div>
-          <div class="guide-video-facade" id="video-facade-usage" data-video-id="fYOZwTaQsNw" data-video-title="ViTai - Hướng dẫn sử dụng">
-            <img 
-              src="https://i.ytimg.com/vi/fYOZwTaQsNw/maxresdefault.jpg" 
-              onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/fYOZwTaQsNw/hqdefault.jpg';" 
-              alt="Thumbnail video Hướng dẫn sử dụng ViTai" 
-              class="guide-video-thumb" 
-              loading="lazy"
-            >
-            <button type="button" class="guide-play-btn" aria-label="Phát video Hướng dẫn sử dụng">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </button>
-            <noscript>
-              <a href="https://www.youtube.com/watch?v=fYOZwTaQsNw" target="_blank" rel="noopener noreferrer" class="guide-noscript-link">
-                Xem video trên YouTube
-              </a>
-            </noscript>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BẢNG GIÁ KÍCH HOẠT -->
-  <section class="pricing-section" id="pricing">
-    <div class="section-container">
-      
-      <div class="section-header-center">
-        <span class="section-kicker">GÓI DỊCH VỤ</span>
-        <h2 class="section-title">Kích hoạt theo nhu cầu</h2>
-        <p class="section-subtitle">Ứng dụng không giới hạn số lượng câu hỏi hằng ngày. Bạn sử dụng quota và tài khoản AI của chính mình.</p>
-        <p class="pricing-note-sub">Kích hoạt gói bằng mã VietQR được thực hiện ngay trong ứng dụng sau khi bạn tải về và mở ViTai.</p>
+  <!-- Bảng giá bản quyền -->
+  <section class="section section-band" id="pricing">
+    <div class="container">
+      <div class="section-head section-head-center">
+        <span class="kicker">Bản quyền</span>
+        <h2 class="section-title">Hai gói Vỏ và Lõi</h2>
+        <p class="section-lead">Phần mềm không giới hạn số câu hỏi mỗi ngày. Bạn dùng trực tiếp khóa API hoặc tài khoản AI của mình, thanh toán gia hạn bằng VietQR ngay trong ứng dụng.</p>
       </div>
 
-      <!-- Thông báo Ưu đãi Mã giới thiệu -->
-      <div class="pricing-referral-banner">
-        <span class="referral-banner-badge">MÃ GIỚI THIỆU</span>
-        <div class="referral-banner-content">
-          <strong>Ưu đãi mã giới thiệu:</strong> Nhập mã giới thiệu khi đăng ký để được <strong>giảm trực tiếp 10.000 VNĐ</strong> cho mọi gói cước. Người chia sẻ mã nhận <strong>giảm 5%</strong> cho lần gia hạn tiếp theo.
-        </div>
+      <div class="referral-bar">
+        <strong>Ưu đãi mã giới thiệu:</strong> Nhập mã giới thiệu khi đăng ký tài khoản để được giảm trực tiếp <strong>10.000 VNĐ</strong> cho mọi gói cước. Người chia sẻ mã nhận giảm <strong>5%</strong> ở lần gia hạn kế tiếp.
       </div>
 
       <div class="pricing-grid">
-        
-        <!-- Gói Vỏ (Cơ bản) -->
-        <div class="pricing-card">
-          <div class="pricing-card-header">
-            <h3 class="plan-name">Gói Vỏ (Cơ bản)</h3>
-            <div class="plan-price-wrap">
-              <span class="price-amount">20.000</span>
-              <span class="price-curr">VNĐ / Tuần</span>
+        <div class="card pricing-card">
+          <div>
+            <h3>Gói Vỏ (Cơ bản)</h3>
+            <div class="plan-price">
+              <span class="price-num">20.000</span>
+              <span class="price-unit">VNĐ / Tuần</span>
             </div>
-            <p class="plan-duration">Hoặc <strong>50.000 VNĐ / Tháng</strong> (30 ngày) cho 1 tài khoản</p>
+            <p style="font-size: 0.9rem; color: var(--ink-secondary);">Hoặc <strong>50.000 VNĐ / Tháng</strong> (30 ngày)</p>
           </div>
-
-          <ul class="plan-checklist">
-            <li>- Lấy đáp án nhanh bằng bôi đen (<code>Alt+Q</code>) &amp; chụp ảnh Vision (<code>Alt+S</code>)</li>
-            <li>- Trí nhớ (Cache câu hỏi trùng lặp, phản hồi 0ms)</li>
-            <li>- Tùy biến màu chữ, lớp phủ nền, cỡ chữ &amp; phím tắt chuột/bàn phím</li>
-            <li>- Kết nối <strong>1 tài khoản AI</strong> (ChatGPT, Gemini, Claude...)</li>
-            <li>- Lưu trữ Nhật ký &amp; phím Thoát khẩn cấp (<code>Alt+K</code>)</li>
-            <li>- <strong>Ưu đãi mã giới thiệu:</strong> Giảm trực tiếp 10.000 VNĐ khi đăng ký</li>
-            <li class="plan-disabled" style="opacity: 0.55; text-decoration: line-through;">- Chuỗi dự phòng AI Failover đa tài khoản &amp; Tốc độ tự động</li>
-            <li class="plan-disabled" style="opacity: 0.55; text-decoration: line-through;">- Kho tài liệu RAG BM25 &amp; Thư viện Ảnh đã chụp</li>
-            <li class="plan-disabled" style="opacity: 0.55; text-decoration: line-through;">- Tùy biến thanh tác vụ, Bảo vệ riêng tư khi chia sẻ màn hình &amp; Dọn dẹp phiên</li>
+          <ul class="plan-list">
+            <li>Lấy đáp án nhanh bằng bôi đen (<code>Alt+Q</code>) và chụp ảnh Vision (<code>Alt+S</code>)</li>
+            <li>Hiển thị Direct2D Ghost Overlay ngay chuột hoặc tự di chuyển chuột tới A/B/C/D</li>
+            <li>Bộ nhớ đệm câu hỏi trùng lặp phản hồi 0ms</li>
+            <li>Kết nối 1 tài khoản AI (OpenAI, Gemini, Claude, DeepSeek, Groq)</li>
+            <li>Lưu Nhật ký hoạt động và phím Thoát khẩn cấp (<code>Alt+K</code>)</li>
+            <li class="muted">Chuỗi AI Failover đa tài khoản và chế độ Tốc độ</li>
+            <li class="muted">Kho tài liệu RAG BM25 và Thư viện Ảnh đã chụp</li>
+            <li class="muted">Trang phục tiến trình Windows và đồng bộ Virtual Desktop</li>
           </ul>
-
-          <a href="#download" class="btn-pricing">
-            Tải ViTai để kích hoạt Gói Vỏ
-          </a>
+          <a href="#download" class="btn">Tải bản mới để kích hoạt Gói Vỏ</a>
         </div>
 
-        <!-- Gói Lõi (Core / Pro) -->
-        <div class="pricing-card featured-plan">
-          <div class="plan-highlight-badge">Bản đầy đủ</div>
-          
-          <div class="pricing-card-header">
-            <h3 class="plan-name">Gói Lõi (Core / Pro)</h3>
-            <div class="plan-price-wrap">
-              <span class="price-amount">420.000</span>
-              <span class="price-curr">VNĐ (Trọn đời)</span>
+        <div class="card card-highlight pricing-card">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <h3>Gói Lõi (Đầy đủ)</h3>
+              <span class="badge badge-honey">Đầy đủ tính năng</span>
             </div>
-            <p class="plan-duration">Hoặc linh hoạt: <strong>30.000 VNĐ / Tuần</strong> • <strong>60.000 VNĐ / Tháng</strong></p>
+            <div class="plan-price">
+              <span class="price-num">420.000</span>
+              <span class="price-unit">VNĐ (Trọn đời)</span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--ink-secondary);">Hoặc <strong>30.000 VNĐ / Tuần</strong> và <strong>60.000 VNĐ / Tháng</strong></p>
           </div>
-
-          <ul class="plan-checklist">
-            <li>- <strong>Mở khóa toàn bộ tính năng của phần mềm ViTai</strong></li>
-            <li>- <strong>Chuỗi AI Failover:</strong> Xoay vòng đa tài khoản, tự đổi khi hết quota/lỗi</li>
-            <li>- <strong>Kho tài liệu RAG BM25:</strong> Nhúng giáo trình, đề cương PDF/DOCX theo môn</li>
-            <li>- <strong>Thư viện Ảnh đã chụp:</strong> Lưu lịch sử, xem lại &amp; hỏi AI giải thích</li>
-            <li>- <strong>Tùy biến &amp; Riêng tư màn hình:</strong> Tùy chỉnh hiển thị trên thanh tác vụ, bảo vệ quyền riêng tư khi chia sẻ màn hình họp/thuyết trình, đồng bộ Virtual Desktop</li>
-            <li>- <strong>Tốc độ &amp; Bảo mật dữ liệu:</strong> Tự động tra cứu ngay khi bôi đen &amp; dọn dẹp dữ liệu cục bộ khi thoát nhanh</li>
-            <li>- <strong>Ưu đãi mã giới thiệu:</strong> Giảm trực tiếp 10.000 VNĐ + Hỗ trợ Discord</li>
+          <ul class="plan-list">
+            <li>Mở khóa toàn bộ tính năng của ViTai-Rust</li>
+            <li>Chuỗi AI Failover xoay vòng nhiều tài khoản khi hết quota hoặc lỗi 429/5xx</li>
+            <li>Kho tài liệu RAG BM25 tìm kiếm PDF, DOCX, PPTX, TXT, Markdown trên ổ cứng</li>
+            <li>Thư viện Ảnh đã chụp kèm lọc theo ngày và hỏi AI giải thích lại</li>
+            <li>Trang phục tiến trình Windows dùng 6 icon chuẩn hệ thống, chống chụp màn hình và đồng bộ Virtual Desktop</li>
+            <li>Ưu đãi mã giới thiệu giảm 10.000 VNĐ và hỗ trợ qua Discord</li>
           </ul>
-
-          <a href="#download" class="btn-pricing primary-action">
-            Tải ViTai để kích hoạt Gói Lõi
-          </a>
-        </div>
-
-      </div>
-
-      <!-- Bảng So Sánh Chi Tiết Quyền Lợi Gói Vỏ vs Gói Lõi -->
-      <div class="tier-compare-wrap" id="tier-comparison">
-        <div class="tier-compare-header">
-          <h3>So sánh chi tiết Gói Vỏ vs Gói Lõi</h3>
-          <p>Đối chiếu đầy đủ từng tính năng thực tế trong ứng dụng để bạn chọn đúng gói phù hợp nhu cầu.</p>
-        </div>
-        <div class="tier-compare-scroll">
-          <table class="tier-compare-table">
-            <thead>
-              <tr>
-                <th>Tính năng / Tiêu chí</th>
-                <th>Gói Vỏ (Cơ bản)</th>
-                <th class="col-core">Gói Lõi (Core / Pro)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Mức giá linh hoạt</strong></td>
-                <td>20.000đ/tuần • 50.000đ/tháng</td>
-                <td class="col-core">30.000đ/tuần • 60.000đ/tháng • <strong>420.000đ/trọn đời</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Lấy đáp án nhanh (Alt+Q)</strong></td>
-                <td><span class="tier-badge tier-badge-yes">Có</span> Bôi đen câu hỏi, hiện ngay cạnh chuột</td>
-                <td class="col-core"><span class="tier-badge tier-badge-yes">Có</span> Bôi đen câu hỏi, hiện ngay cạnh chuột</td>
-              </tr>
-              <tr>
-                <td><strong>Chụp ảnh Vision (Alt+S)</strong></td>
-                <td><span class="tier-badge tier-badge-yes">Có</span> Chụp vùng hoặc toàn màn hình</td>
-                <td class="col-core"><span class="tier-badge tier-badge-yes">Có</span> Chụp vùng hoặc toàn màn hình</td>
-              </tr>
-              <tr>
-                <td><strong>Trí nhớ (Cache trùng lặp)</strong></td>
-                <td><span class="tier-badge tier-badge-yes">Có</span> Tự lưu đáp án cũ, phản hồi 0ms</td>
-                <td class="col-core"><span class="tier-badge tier-badge-yes">Có</span> Tự lưu đáp án cũ, phản hồi 0ms</td>
-              </tr>
-              <tr>
-                <td><strong>Tùy biến giao diện &amp; Phím tắt</strong></td>
-                <td><span class="tier-badge tier-badge-yes">Có</span> Màu chữ, lớp phủ nền, độ mờ, phím tắt chuột/phím</td>
-                <td class="col-core"><span class="tier-badge tier-badge-yes">Có</span> Đầy đủ tùy biến + Khởi động ẩn cùng Windows</td>
-              </tr>
-              <tr>
-                <td><strong>Số lượng tài khoản AI</strong></td>
-                <td>1 tài khoản (Chế độ đơn tiêu chuẩn)</td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Đa tài khoản</span> Xoay vòng không giới hạn tài khoản</td>
-              </tr>
-              <tr>
-                <td><strong>Chuỗi dự phòng (AI Failover)</strong></td>
-                <td><span class="tier-badge tier-badge-no">Không</span> Hết lượt/nghẽn phải đổi tay</td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Có</span> Tự động chuyển tài khoản dự phòng khi lỗi/hết quota</td>
-              </tr>
-              <tr>
-                <td><strong>Tốc độ (Tự động khi nhả chuột)</strong></td>
-                <td><span class="tier-badge tier-badge-no">Không</span> Nhấn phím tắt để kích hoạt</td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Có</span> Tự động giải ngay sau khi bôi đen</td>
-              </tr>
-              <tr>
-                <td><strong>Kho tài liệu RAG BM25</strong></td>
-                <td><span class="tier-badge tier-badge-no">Không</span></td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Có</span> Nhúng giáo trình, đề cương PDF/DOCX/MD theo môn</td>
-              </tr>
-              <tr>
-                <td><strong>Thư viện Ảnh đã chụp</strong></td>
-                <td><span class="tier-badge tier-badge-no">Không</span> Không lưu lịch sử ảnh</td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Có</span> Lưu lịch sử ảnh chụp, xem lại &amp; hỏi AI giải thích</td>
-              </tr>
-              <tr>
-                <td><strong>Tùy biến hiển thị thanh tác vụ</strong></td>
-                <td><span class="tier-badge tier-badge-no">Không</span></td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Có</span> Tùy chỉnh tên hiển thị &amp; biểu tượng gọn nhẹ trên thanh tác vụ</td>
-              </tr>
-              <tr>
-                <td><strong>Bảo vệ riêng tư khi chia sẻ màn hình</strong></td>
-                <td><span class="tier-badge tier-badge-no">Không</span></td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Có</span> Tự động ẩn khung tra cứu cá nhân khi thuyết trình hoặc Share Screen</td>
-              </tr>
-              <tr>
-                <td><strong>Đồng bộ Virtual Desktop (BETA)</strong></td>
-                <td><span class="tier-badge tier-badge-no">Không</span></td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Có</span> Tự động bám theo màn hình làm việc ảo trên Windows</td>
-              </tr>
-              <tr>
-                <td><strong>Thoát nhanh &amp; Dọn dẹp dữ liệu</strong></td>
-                <td>Thoát nhanh bằng phím tắt (<code>Alt+K</code>)</td>
-                <td class="col-core"><span class="tier-badge tier-badge-core">Đầy đủ</span> Thoát nhanh + Tùy chọn tự động dọn dẹp lịch sử ảnh chụp cục bộ</td>
-              </tr>
-            </tbody>
-          </table>
+          <a href="#download" class="btn btn-primary">Tải bản mới để kích hoạt Gói Lõi</a>
         </div>
       </div>
 
-    </div>
-  </section>
-
-  <!-- LỜI NGỎ TỪ ĐỘI NGŨ PHÁT TRIỂN -->
-  <section class="honest-note-section" id="note">
-    <div class="section-container">
-      <div class="honest-note-card">
-        <h2 class="note-heading">Về mục đích phát triển ViTai</h2>
-        <div class="note-author">Từ nhóm phát triển gửi đến bạn</div>
-        <div class="note-body">
-          <p>ViTai ban đầu được tạo ra để giúp bạn bè tra cứu nhanh thuật ngữ và đọc tài liệu dài trong học tập. Sau đó, phần mềm nhận được sự quan tâm của nhiều sinh viên và người làm kỹ thuật.</p>
-          <p>Ứng dụng không chứa quảng cáo, không thu thập dữ liệu cá nhân ngoài thông tin đăng nhập và được tối ưu để tiêu thụ ít tài nguyên máy tính nhất có thể.</p>
-          <p><strong>Lưu ý nguồn tải:</strong> Bạn chỉ nên tải ViTai từ liên kết chính thức trên website này (trỏ về GitHub Releases). Nếu nhận file từ nguồn khác, bạn không nên mở để đảm bảo an toàn cho máy tính.</p>
-          <div class="note-signature">
-            Chúc bạn học tập hiệu quả và sử dụng công cụ đúng mục đích ôn luyện cá nhân.
-          </div>
-        </div>
+      <div class="table-wrap">
+        <table class="cozy-table">
+          <thead>
+            <tr>
+              <th>Tính năng</th>
+              <th>Gói Vỏ</th>
+              <th class="col-highlight">Gói Lõi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mức giá</td>
+              <td>20.000đ/tuần, 50.000đ/tháng</td>
+              <td class="col-highlight">30.000đ/tuần, 60.000đ/tháng, <strong>420.000đ trọn đời</strong></td>
+            </tr>
+            <tr>
+              <td>Bôi đen (<code>Alt+Q</code>) &amp; Vision (<code>Alt+S</code>)</td>
+              <td><span class="badge badge-matcha">Có</span></td>
+              <td class="col-highlight"><span class="badge badge-matcha">Có</span></td>
+            </tr>
+            <tr>
+              <td>Hiển thị ngay chuột / Tự di chuyển chuột tới đáp án</td>
+              <td><span class="badge badge-matcha">Có</span></td>
+              <td class="col-highlight"><span class="badge badge-matcha">Có</span></td>
+            </tr>
+            <tr>
+              <td>Chuỗi AI Failover đa tài khoản</td>
+              <td><span class="badge badge-muted">Không (chỉ 1 tài khoản)</span></td>
+              <td class="col-highlight"><span class="badge badge-honey">Có (không giới hạn số tài khoản)</span></td>
+            </tr>
+            <tr>
+              <td>Kho tài liệu RAG BM25 cục bộ</td>
+              <td><span class="badge badge-muted">Không</span></td>
+              <td class="col-highlight"><span class="badge badge-honey">Có</span></td>
+            </tr>
+            <tr>
+              <td>Thư viện Ảnh đã chụp &amp; Tự động dọn dẹp</td>
+              <td><span class="badge badge-muted">Không</span></td>
+              <td class="col-highlight"><span class="badge badge-honey">Có</span></td>
+            </tr>
+            <tr>
+              <td>Trang phục 6 mẫu Windows &amp; Virtual Desktop</td>
+              <td><span class="badge badge-muted">Không</span></td>
+              <td class="col-highlight"><span class="badge badge-honey">Có</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
-  <!-- CÂU HỎI THƯỜNG GẶP FAQ -->
-  <section class="faq-section" id="faq">
-    <div class="section-container faq-container">
-      <div class="section-header-center">
-        <span class="section-kicker">GIẢI ĐÁP THẮC MẮC</span>
+  <!-- Lời ngỏ & Hỏi đáp -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="card" id="note" style="max-width: 820px; margin: 0 auto 44px;">
+        <h2 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 10px;">Về việc phát triển ViTai</h2>
+        <p style="color: var(--ink-secondary); margin-bottom: 10px;">
+          ViTai được tạo ra để giúp tra cứu nhanh thuật ngữ và đọc tài liệu dài trong quá trình tự học. Bản ViTai-Rust viết lại toàn bộ lõi bằng Rust để bỏ hẳn môi trường Python cồng kềnh, chạy nhẹ và ổn định hơn trên Windows 10 và 11.
+        </p>
+        <p style="color: var(--ink-secondary);">
+          <strong>Lưu ý nguồn tải:</strong> Bạn chỉ nên tải tệp từ các liên kết trên trang này (trỏ thẳng về GitHub Releases của <code>namtacozz/ViTai-Releases</code>).
+        </p>
+      </div>
+
+      <div class="section-head section-head-center">
+        <span class="kicker">Giải đáp thắc mắc</span>
         <h2 class="section-title">Câu hỏi thường gặp</h2>
-        <p class="section-subtitle">Tất cả những gì bạn cần biết trước khi bắt đầu sử dụng ViTai.</p>
       </div>
 
       <div class="faq-list">
         <details class="faq-item">
-          <summary class="faq-summary">
-            <span>1. ViTai có an toàn và có chứa mã độc không?</span>
-            <svg class="faq-icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          </summary>
-          <div class="faq-content">
-            <p>ViTai không chứa mã độc hay phần mềm gián điệp. Ứng dụng chỉ lắng nghe phím tắt do bạn thiết lập (như <code>Alt + Q</code> hoặc <code>Alt + S</code>) để chụp hoặc trích xuất câu hỏi. Mọi bản phát hành đều được quét tự động trên VirusTotal trước khi đưa lên GitHub.</p>
+          <summary><span>1. Bản ViTai-Rust mới khác gì bản v4.5.0 trước đây?</span></summary>
+          <div class="faq-body">
+            ViTai-Rust v1.0.0 dùng Rust, Tauri v2 và Direct2D thay cho Python và Qt. Dung lượng gói tải giảm từ 87.9 MB xuống còn 3.45 MB (một tệp <code>ViTai.exe</code> 7.25 MB), giao diện hỗ trợ nền Sáng Milk Cream và Tối Pure Black, đồng thời giữ nguyên cấu hình tại <code>~/.vitai/config.json</code>.
           </div>
         </details>
 
         <details class="faq-item">
-          <summary class="faq-summary">
-            <span>2. Tôi có cần cài đặt Python hay môi trường lập trình không?</span>
-            <svg class="faq-icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          </summary>
-          <div class="faq-content">
-            <p>Không. Bản phát hành <code>ViTai-Windows-x64.zip</code> đã được đóng gói sẵn thư viện cần thiết. Bạn chỉ cần giải nén và mở tệp <code>ViTai.exe</code> là sử dụng được ngay trên Windows 10 và 11.</p>
+          <summary><span>2. Khi bật Trang phục hoặc ẩn cửa sổ, ứng dụng có hiện icon ở khay hệ thống không?</span></summary>
+          <div class="faq-body">
+            Không. ViTai-Rust chạy ngầm không tạo biểu tượng ở khay hệ thống (System Tray). Bạn nhấn tổ hợp phím ẩn/hiện (mặc định <code>Ctrl+Alt+V</code>) để mở lại cửa sổ cài đặt hoặc thoát bằng <code>Alt+K</code>.
           </div>
         </details>
 
         <details class="faq-item">
-          <summary class="faq-summary">
-            <span>3. Tài liệu giáo trình tải lên kho RAG có bị gửi lên mạng không?</span>
-            <svg class="faq-icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          </summary>
-          <div class="faq-content">
-            <p>Không. Tính năng tra cứu RAG của ViTai sử dụng thuật toán BM25 xử lý và tìm kiếm trực tiếp trên ổ cứng máy tính của bạn. Không có file giáo trình hay bài tập nào bị tải lên máy chủ bên ngoài.</p>
+          <summary><span>3. Tài liệu đưa vào kho RAG có bị tải lên máy chủ ngoài không?</span></summary>
+          <div class="faq-body">
+            Không. Bộ lập chỉ mục và tìm kiếm BM25 đọc tệp PDF, DOCX, PPTX, TXT và Markdown ngay trên ổ cứng máy tính của bạn. Chỉ đoạn văn bản trích xuất liên quan mới được ghép vào câu hỏi gửi tới nhà cung cấp AI mà bạn đã cấu hình.
           </div>
         </details>
 
         <details class="faq-item">
-          <summary class="faq-summary">
-            <span>4. Tôi có cần trả phí API cho các hãng AI (OpenAI, Gemini) không?</span>
-            <svg class="faq-icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          </summary>
-          <div class="faq-content">
-            <p>ViTai hỗ trợ sử dụng API key miễn phí từ Google Gemini hoặc OpenAI. Bản quyền ViTai là phí phần mềm trợ lý học tập trên máy tính, không thu thêm phí hạn ngạch token của các nhà cung cấp bên ngoài.</p>
+          <summary><span>4. Khi chuyển sang ViTai-Rust có mất cấu hình hoặc bản quyền cũ không?</span></summary>
+          <div class="faq-body">
+            Không. Tài khoản đăng nhập, gói Vỏ/Lõi, cấu hình phím tắt và danh sách nguồn AI trong thư mục <code>~/.vitai</code> được giữ nguyên khi bạn mở ViTai-Rust v1.0.0.
           </div>
         </details>
 
         <details class="faq-item">
-          <summary class="faq-summary">
-            <span>5. Khi đổi máy tính hoặc cài lại Windows thì bản quyền xử lý thế nào?</span>
-            <svg class="faq-icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          </summary>
-          <div class="faq-content">
-            <p>ViTai áp dụng chính sách một thiết bị hoạt động tại một thời điểm (Single Active Device). Khi bạn đăng nhập tài khoản trên máy tính mới, hệ thống tự động chuyển phiên hoạt động sang máy mới và đăng xuất máy cũ.</p>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary class="faq-summary">
-            <span>6. Làm thế nào để cập nhật khi có phiên bản mới?</span>
-            <svg class="faq-icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          </summary>
-          <div class="faq-content">
-            <p>Khi có phiên bản mới, website sẽ cập nhật liên kết tải. Bạn chỉ cần tải tệp <code>ViTai-Windows-x64.zip</code> mới về, giải nén và mở <code>ViTai.exe</code>. Cấu hình tài khoản và tài liệu RAG đã nạp trước đó sẽ được giữ nguyên.</p>
+          <summary><span>5. Khi nào nên dùng bản phụ ViTai v4.5.0?</span></summary>
+          <div class="faq-body">
+            Nếu máy Windows của bạn bị gỡ bỏ Microsoft Edge WebView2 Runtime và không thể cài bổ sung, hoặc bạn muốn giữ giao diện WinUI 3 cũ, bạn có thể tải lại <code>ViTai-v4.5.0-windows-x64.zip</code> ở mục tải về.
           </div>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
+  <!-- Chân trang -->
   <footer class="footer">
-    <div class="section-container footer-content">
-      <div class="footer-brand-info">
-        <div class="footer-brand-logo">
-          <img src="assets/logo.png" alt="ViTai" class="brand-logo-img">
-          <span class="brand-name">ViTai</span>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="nav-brand" style="margin-bottom: 10px;">
+            <span class="brand-logo-wrap"><img src="assets/logo.png" alt="ViTai"></span>
+            <span>ViTai-Rust</span>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 8px;">
+            Trợ lý AI hỗ trợ tra cứu và tự học trên Windows 10 và 11.
+          </p>
+          <p style="font-size: 0.85rem; color: var(--ink-muted);">
+            © 2026 ViTai. Phát triển bởi nhóm <strong>Vì Người Tài</strong>.
+          </p>
         </div>
-        <p class="footer-tagline">
-          Trợ lý AI hỗ trợ tra cứu và học tập cho sinh viên và người làm kỹ thuật.
-        </p>
-        <p class="footer-copyright">
-          © 2026 ViTai. Phát triển bởi nhóm <strong>Vì Người Tài</strong>.
-        </p>
+
+        <div class="footer-col">
+          <h4>Tính năng</h4>
+          <a href="#features">Bôi đen &amp; Vision</a>
+          <a href="#features">Chuỗi AI Failover</a>
+          <a href="#features">Kho RAG BM25 cục bộ</a>
+          <a href="#features">Trang phục tiến trình</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Tải về &amp; Hỗ trợ</h4>
+          <a href="#download">Tải ViTai-Rust v1.0.0</a>
+          <a href="#legacy-download">Bản phụ ViTai v4.5.0</a>
+          <a href="#hotkeys">Bảng phím tắt</a>
+          <a href="test.html">Trang test thử (10 câu)</a>
+          <a href="https://discord.gg/nSqdh2Q5q" target="_blank" rel="noopener noreferrer">Hỗ trợ qua Discord</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pháp lý</h4>
+          <a href="#note">Lời ngỏ nhà phát triển</a>
+          <a href="privacy.html">Chính sách quyền riêng tư</a>
+          <a href="terms.html">Điều khoản sử dụng</a>
+        </div>
       </div>
 
-      <div class="footer-nav-col">
-        <h4>Tính năng chính</h4>
-        <a href="#features">Bôi đen & quét ảnh</a>
-        <a href="#features">Chế độ Thi & Ôn tập</a>
-        <a href="#features">Kho tài liệu RAG BM25</a>
-        <a href="#features">Chuỗi dự phòng AI</a>
-        <a href="#performance">Hiệu năng Task Manager</a>
-      </div>
-
-      <div class="footer-nav-col">
-        <h4>Tài nguyên và hỗ trợ</h4>
-        <a href="#download">Tải bản phát hành</a>
-        <a href="#trust">Cảnh báo SmartScreen</a>
-        <a href="#huong-dan">Hướng dẫn cài đặt & dùng</a>
-        <a href="#hotkeys">Bảng phím tắt</a>
-        <a href="#pricing">Gia hạn bản quyền</a>
-        <a href="#faq">Câu hỏi thường gặp FAQ</a>
-        <a href="https://discord.gg/nSqdh2Q5q" target="_blank" rel="noopener noreferrer">Hỗ trợ qua Discord</a>
-      </div>
-
-      <div class="footer-nav-col">
-        <h4>Pháp lý & Lời ngỏ</h4>
-        <a href="#note">Lời ngỏ nhà phát triển</a>
-        <a href="privacy.html">Chính sách quyền riêng tư</a>
-        <a href="terms.html">Điều khoản sử dụng</a>
-      </div>
-    </div>
-
-    <div class="section-container">
-      <div class="footer-legal-notice">
-        <p><strong>Lưu ý:</strong> ViTai phục vụ mục đích tự học và tra cứu tài liệu học tập. Người dùng tự chịu trách nhiệm về việc tuân thủ quy chế thi và kiểm tra của cơ sở đào tạo khi sử dụng phần mềm.</p>
+      <div class="footer-note">
+        ViTai phục vụ mục đích tự học và tra cứu tài liệu cá nhân. Người dùng tự chịu trách nhiệm về việc tuân thủ quy chế của cơ sở đào tạo khi sử dụng phần mềm.
       </div>
     </div>
   </footer>
 
-  <!-- Animation & Interaction Engine (Pinned CDN) -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
-
-  <script src="app.js?v=4.5.0"></script>
+  <script src="app.js?v=1.0.0"></script>
 </body>
 </html>
-
