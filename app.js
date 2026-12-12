@@ -4,7 +4,7 @@
  * split download dropdown, mandatory disclaimer modal, and mobile drawer.
  */
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "5.0.0";
 const LEGACY_VERSION = "4.5.0";
 const THEME_STORAGE_KEY = "vitai_releases_theme";
 const DISCLAIMER_STORAGE_KEY = "vitai_disclaimer_accepted";
@@ -105,7 +105,7 @@ function renderShowcaseImage() {
 
   if (img) {
     img.src = previewTheme === "dark" ? entry.dark : entry.light;
-    img.alt = `ViTai-Rust v${APP_VERSION}: ${entry.label} (${previewTheme === "dark" ? "Tối" : "Sáng"})`;
+    img.alt = `ViTai v${APP_VERSION}: ${entry.label} (${previewTheme === "dark" ? "Tối" : "Sáng"})`;
   }
   if (modeBtn) {
     modeBtn.textContent = previewTheme === "dark" ? "Ảnh: Tối" : "Ảnh: Sáng";
