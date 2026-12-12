@@ -1,7 +1,7 @@
 /**
  * ViTai-Releases - Cozy Monoline Doodle Landing Page Script
- * Handles Light/Dark theme toggle, interactive app screenshot showcase,
- * mandatory disclaimer modal, and mobile navigation drawer.
+ * Handles Light/Dark theme toggle, 3-tab app screenshot showcase,
+ * split download dropdown, mandatory disclaimer modal, and mobile drawer.
  */
 
 const APP_VERSION = "1.0.0";
@@ -11,34 +11,19 @@ const DISCLAIMER_STORAGE_KEY = "vitai_disclaimer_accepted";
 
 const SCREENSHOT_VIEWS = {
   ai: {
-    label: "Nguồn AI & Chuỗi dự phòng",
-    caption: "Quản lý nhiều tài khoản AI, theo dõi quota theo thời gian thực và tự xoay vòng khi hết lượt.",
+    label: "Nguồn AI",
     light: "assets/screenshots/rust-ai-light.png",
     dark: "assets/screenshots/rust-ai-dark.png",
   },
   settings: {
-    label: "Cài đặt & Vị trí đáp án",
-    caption: "Tùy chỉnh phím tắt, chế độ trả lời và chọn giữa Ghost Overlay ngay chuột hoặc tự di chuyển chuột tới A/B/C/D.",
+    label: "Cài đặt",
     light: "assets/screenshots/rust-settings-light.png",
     dark: "assets/screenshots/rust-settings-dark.png",
   },
-  stealth: {
-    label: "Trang phục tiến trình Windows",
-    caption: "6 mẫu tiến trình sử dụng icon trích trực tiếp từ hệ thống Windows 10/11, xem trước ngay trong giao diện.",
-    light: "assets/screenshots/rust-stealth-light.png",
-    dark: "assets/screenshots/rust-stealth-dark.png",
-  },
   docs: {
-    label: "Tài liệu RAG BM25",
-    caption: "Lập chỉ mục PDF, DOCX, PPTX, TXT và Markdown ngay trên ổ cứng, không gửi file lên máy chủ ngoài.",
+    label: "Tài liệu RAG",
     light: "assets/screenshots/rust-docs-light.png",
     dark: "assets/screenshots/rust-docs-dark.png",
-  },
-  account: {
-    label: "Tài khoản & Bản quyền",
-    caption: "Xem gói Vỏ hoặc Lõi, quản lý thiết bị đăng nhập và gia hạn trực tiếp bằng VietQR trong ứng dụng.",
-    light: "assets/screenshots/rust-account-light.png",
-    dark: "assets/screenshots/rust-account-dark.png",
   },
 };
 
@@ -49,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderVersions();
   initTheme();
   initShowcase();
+  initSplitDownloadDropdown();
   initDisclaimerModal();
   initMobileDrawer();
 });
@@ -115,15 +101,11 @@ function initTheme() {
 function renderShowcaseImage() {
   const entry = SCREENSHOT_VIEWS[currentViewKey] || SCREENSHOT_VIEWS.ai;
   const img = document.getElementById("showcase-img");
-  const cap = document.getElementById("showcase-caption-text");
   const modeBtn = document.getElementById("btn-preview-theme");
 
   if (img) {
     img.src = previewTheme === "dark" ? entry.dark : entry.light;
-    img.alt = `Giao diện ViTai-Rust v${APP_VERSION}: ${entry.label} (${previewTheme === "dark" ? "Tối" : "Sáng"})`;
-  }
-  if (cap) {
-    cap.textContent = entry.caption;
+    img.alt = `ViTai-Rust v${APP_VERSION}: ${entry.label} (${previewTheme === "dark" ? "Tối" : "Sáng"})`;
   }
   if (modeBtn) {
     modeBtn.textContent = previewTheme === "dark" ? "Ảnh: Tối" : "Ảnh: Sáng";
@@ -149,6 +131,45 @@ function initShowcase() {
   }
 
   renderShowcaseImage();
+}
+
+function initSplitDownloadDropdown() {
+  const wrappers = document.querySelectorAll("[data-split-dl]");
+  const closeAll = () => {
+    wrappers.forEach((wrap) => {
+      const btn = wrap.querySelector(".split-dl-toggle");
+      const menu = wrap.querySelector(".split-dl-menu");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      if (menu) menu.classList.remove("open");
+    });
+  };
+
+  wrappers.forEach((wrap) => {
+    const btn = wrap.querySelector(".split-dl-toggle");
+    const menu = wrap.querySelector(".split-dl-menu");
+    if (!btn || !menu) return;
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !menu.classList.contains("open");
+      closeAll();
+      if (willOpen) {
+        menu.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    const target = e.target;
+    if (!(target instanceof Element) || !target.closest("[data-split-dl]")) {
+      closeAll();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAll();
+  });
 }
 
 function initDisclaimerModal() {

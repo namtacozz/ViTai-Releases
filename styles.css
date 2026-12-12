@@ -299,6 +299,71 @@ code {
   padding: 0;
 }
 
+/* Split Download Button (Cozy) */
+.split-dl {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.split-dl-main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: none;
+}
+
+.split-dl-toggle {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  padding: 0 14px;
+  border-left: 2px solid var(--border);
+  min-width: 44px;
+}
+
+.split-dl-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(360px, 90vw);
+  background-color: var(--surface-elevated);
+  border: var(--stroke-card) solid var(--border);
+  border-radius: var(--radius-tile);
+  padding: 8px;
+  box-shadow: 0 6px 0 var(--border-subtle);
+  z-index: 30;
+  display: none;
+}
+
+.split-dl-menu.open {
+  display: block;
+}
+
+.split-dl-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.split-dl-item:hover {
+  background-color: var(--surface-hover);
+}
+
+.split-dl-item-title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+}
+
+.split-dl-item-sub {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
 .burger-btn {
   display: none;
 }
@@ -564,17 +629,6 @@ code {
   display: block;
 }
 
-.showcase-caption {
-  padding: 11px 16px;
-  border-top: 2px solid var(--border-subtle);
-  font-size: 0.86rem;
-  color: var(--ink-secondary);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
 /* Cozy Cards & Grids */
 .card {
   background-color: var(--surface-card);
@@ -687,50 +741,6 @@ code {
 .badge-muted {
   background-color: var(--badge-neutral-bg);
   border-color: var(--badge-neutral-border);
-  color: var(--ink-secondary);
-}
-
-/* Hotkey Grid */
-.hotkeys-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.hotkey-card {
-  background-color: var(--surface-card);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-tile);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.hotkey-keys {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
-.kbd {
-  padding: 4px 9px;
-  border-radius: 8px;
-  border: 2px solid var(--border);
-  background-color: var(--surface-band);
-  box-shadow: 0 2px 0 var(--border-subtle);
-}
-
-.hotkey-title {
-  font-weight: 800;
-  font-size: 0.98rem;
-}
-
-.hotkey-desc {
-  font-size: 0.88rem;
   color: var(--ink-secondary);
 }
 
@@ -1026,10 +1036,6 @@ code {
     grid-template-columns: 1fr;
   }
 
-  .hotkeys-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1048,7 +1054,6 @@ code {
     padding: 0 16px;
   }
 
-  .hotkeys-grid,
   .metrics-grid,
   .dl-meta-list,
   .footer-grid {
