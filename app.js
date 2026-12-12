@@ -21,7 +21,7 @@ const SCREENSHOT_VIEWS = {
     dark: "assets/screenshots/rust-settings-dark.png",
   },
   docs: {
-    label: "Tài liệu RAG",
+    label: "Tài liệu",
     light: "assets/screenshots/rust-docs-light.png",
     dark: "assets/screenshots/rust-docs-dark.png",
   },

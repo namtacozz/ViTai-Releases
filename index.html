@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ViTai-Rust v1.0.0 - Trợ lý AI cho Windows</title>
-  <meta name="description" content="ViTai-Rust v1.0.0 cho Windows 10/11: bôi đen hoặc chụp ảnh câu hỏi, tra cứu RAG BM25 trên máy và xoay vòng tài khoản AI.">
+  <meta name="description" content="ViTai-Rust v1.0.0 cho Windows 10 và 11: bôi đen hoặc chụp ảnh câu hỏi để lấy đáp án, tự tìm trong giáo trình trên máy và đổi tài khoản AI khi hết lượt.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ViTai-Rust v1.0.0 - Trợ lý AI cho Windows">
   <meta property="og:image" content="assets/logo.png">
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1.0.1">
+  <link rel="stylesheet" href="styles.css?v=1.0.2">
 </head>
 <body>
 
@@ -82,8 +82,8 @@
           <span class="badge-dot"></span>
           <span>Windows 10/11 (64-bit) - <code>7.25 MB</code></span>
         </div>
-        <h1 class="hero-title">Trợ lý AI viết bằng Rust cho Windows.</h1>
-        <p class="hero-desc">Bôi đen hoặc chụp ảnh câu hỏi, tra cứu RAG BM25 trên ổ cứng và tự đổi tài khoản AI khi hết lượt.</p>
+        <h1 class="hero-title">Trợ lý AI gọn nhẹ cho Windows.</h1>
+        <p class="hero-desc">Bôi đen hoặc chụp ảnh câu hỏi để lấy đáp án, tự tìm trong giáo trình trên máy và tự đổi tài khoản AI khi hết lượt.</p>
 
         <div class="hero-cta-row">
           <div class="split-dl" data-split-dl>
@@ -104,7 +104,7 @@
             </div>
           </div>
         </div>
-        <p class="hero-cta-meta">Giải nén và mở <code>ViTai.exe</code>. Nếu SmartScreen hỏi: <strong>More info</strong> -> <strong>Run anyway</strong>.</p>
+        <p class="hero-cta-meta">Giải nén rồi mở <code>ViTai.exe</code>. Nếu Windows hỏi xác nhận, bấm <strong>More info</strong> rồi chọn <strong>Run anyway</strong>.</p>
       </div>
 
       <div class="showcase-card">
@@ -112,7 +112,7 @@
           <div class="showcase-tabs" role="tablist" aria-label="Ảnh giao diện ViTai-Rust">
             <button type="button" class="tab-pill active" data-showcase-tab="ai">Nguồn AI</button>
             <button type="button" class="tab-pill" data-showcase-tab="settings">Cài đặt</button>
-            <button type="button" class="tab-pill" data-showcase-tab="docs">Tài liệu RAG</button>
+            <button type="button" class="tab-pill" data-showcase-tab="docs">Tài liệu</button>
           </div>
           <button type="button" class="showcase-theme-btn" id="btn-preview-theme">Ảnh: Sáng</button>
         </div>
@@ -127,24 +127,24 @@
     <div class="container">
       <div class="section-head">
         <span class="kicker">Tính năng</span>
-        <h2 class="section-title">Gọn nhẹ, chạy thẳng trên Windows</h2>
+        <h2 class="section-title">Đơn giản, dễ dùng ngay khi mở</h2>
       </div>
       <div class="features-grid">
         <article class="card feature-card">
-          <h3>Bôi đen &amp; quét ảnh Vision</h3>
-          <p>Hỗ trợ 3 chế độ (Thi, Ôn tập, Tự luận) và 2 kiểu hiện đáp án: khung Direct2D ngay chuột hoặc tự di chuyển chuột tới A, B, C, D.</p>
+          <h3>Bôi đen hoặc chụp ảnh câu hỏi</h3>
+          <p>Chọn trả lời nhanh, kèm giải thích hoặc tự luận. Đáp án hiện ngay cạnh trỏ chuột, hoặc phần mềm tự đưa chuột tới đúng phương án A, B, C, D.</p>
         </article>
         <article class="card feature-card">
-          <h3>Chuỗi AI Failover nhiều tài khoản</h3>
-          <p>Dùng OpenAI, Gemini, Claude, DeepSeek, Groq hoặc Codex OAuth PKCE; tự đổi sang tài khoản kế tiếp khi gặp lỗi 429 hoặc 5xx.</p>
+          <h3>Tự đổi tài khoản AI dự phòng</h3>
+          <p>Dùng nhiều tài khoản ChatGPT, Gemini, Claude cùng lúc. Khi một tài khoản hết lượt hoặc bị lỗi, phần mềm tự chuyển sang tài khoản tiếp theo.</p>
         </article>
         <article class="card feature-card">
-          <h3>Kho tài liệu RAG BM25 cục bộ</h3>
-          <p>Lập chỉ mục PDF, DOCX, PPTX, TXT và Markdown ngay trên ổ cứng (~5 ms), không tải tệp tài liệu lên máy chủ ngoài.</p>
+          <h3>Tìm trực tiếp trong tài liệu của bạn</h3>
+          <p>Đưa giáo trình PDF, Word, PowerPoint vào ứng dụng để tìm đúng đoạn liên quan ngay trên máy, không gửi tệp của bạn lên mạng.</p>
         </article>
         <article class="card feature-card">
-          <h3>Cache 0ms &amp; bảo vệ hiển thị</h3>
-          <p>Lưu sẵn câu đã hỏi để trả lời tức thì, hỗ trợ chống chụp màn hình <code>WDA_EXCLUDEFROMCAPTURE</code> và đồng bộ Virtual Desktop.</p>
+          <h3>Nhớ câu đã hỏi và ẩn khi chia sẻ màn hình</h3>
+          <p>Gặp lại câu cũ sẽ trả lời ngay lập tức. Khung đáp án tự ẩn khi bạn trình chiếu hoặc chia sẻ màn hình.</p>
         </article>
       </div>
     </div>
@@ -166,9 +166,9 @@
             <p class="plan-sub">Hoặc <strong>50.000đ / Tháng</strong> (30 ngày)</p>
           </div>
           <ul class="plan-list">
-            <li>Bôi đen, Vision và di chuyển chuột tới đáp án</li>
-            <li>Kết nối 1 tài khoản AI, bộ nhớ đệm 0ms</li>
-            <li class="muted">Chuỗi Failover, RAG BM25, Thư viện ảnh</li>
+            <li>Bôi đen, chụp ảnh câu hỏi và tự đưa chuột tới đáp án</li>
+            <li>Dùng 1 tài khoản AI, tự nhớ câu đã hỏi</li>
+            <li class="muted">Tự đổi nhiều tài khoản AI, tìm trong tài liệu, lưu ảnh đã chụp</li>
           </ul>
           <a href="#hero" class="btn">Tải bản mới</a>
         </div>
@@ -177,15 +177,15 @@
           <div>
             <div class="plan-head-row">
               <h3>Gói Lõi</h3>
-              <span class="badge badge-honey">Đầy đủ</span>
+              <span class="badge badge-honey">Phổ biến nhất</span>
             </div>
-            <div class="plan-price"><span class="price-num">420.000đ</span><span class="price-unit">Trọn đời</span></div>
-            <p class="plan-sub">Hoặc <strong>30.000đ / Tuần</strong>, <strong>60.000đ / Tháng</strong></p>
+            <div class="plan-price"><span class="price-num">50.000đ</span><span class="price-unit">/ Tháng</span></div>
+            <p class="plan-sub">Hoặc <strong>30.000đ / Tuần</strong>, <strong>420.000đ Trọn đời</strong></p>
           </div>
           <ul class="plan-list">
-            <li>Chuỗi AI Failover không giới hạn tài khoản</li>
-            <li>Kho tài liệu RAG BM25 và Thư viện ảnh</li>
-            <li>Chế độ Tốc độ và đồng bộ Virtual Desktop</li>
+            <li>Dùng nhiều tài khoản AI, tự chuyển khi hết lượt</li>
+            <li>Đưa giáo trình PDF, Word, PowerPoint vào máy để tra cứu</li>
+            <li>Lưu thư viện ảnh đã chụp và ẩn khung đáp án khi chia sẻ màn hình</li>
           </ul>
           <a href="#hero" class="btn btn-primary">Tải bản mới</a>
         </div>
@@ -201,16 +201,16 @@
       </div>
       <div class="faq-list">
         <details class="faq-item">
-          <summary><span>1. Tài liệu RAG có bị tải lên mạng không?</span></summary>
-          <div class="faq-body">Không. BM25 lập chỉ mục và tìm kiếm trực tiếp trên ổ cứng; chỉ đoạn trích liên quan được ghép vào câu hỏi gửi AI của bạn.</div>
+          <summary><span>1. Tài liệu tôi đưa vào máy có bị gửi lên mạng không?</span></summary>
+          <div class="faq-body">Không. Phần mềm đọc và tìm kiếm tệp ngay trên ổ cứng của bạn, không tải giáo trình lên máy chủ ngoài.</div>
         </details>
         <details class="faq-item">
-          <summary><span>2. Có mất thêm phí API cho ViTai không?</span></summary>
-          <div class="faq-body">Không. Bạn dùng trực tiếp khóa API cá nhân hoặc tài khoản ChatGPT qua Codex OAuth, ViTai không thu thêm phí theo lượt hỏi.</div>
+          <summary><span>2. Tôi có phải trả thêm phí cho từng câu hỏi không?</span></summary>
+          <div class="faq-body">Không. Bạn dùng tài khoản ChatGPT hoặc khóa miễn phí từ Gemini của riêng mình, ViTai không thu thêm phí theo lượt hỏi.</div>
         </details>
         <details class="faq-item">
           <summary><span>3. Đổi máy tính thì bản quyền xử lý thế nào?</span></summary>
-          <div class="faq-body">Đăng nhập trên máy mới sẽ tự động chuyển phiên hoạt động và đăng xuất máy cũ.</div>
+          <div class="faq-body">Đăng nhập trên máy mới sẽ tự động chuyển bản quyền sang máy mới và đăng xuất máy cũ.</div>
         </details>
       </div>
     </div>
@@ -234,6 +234,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=1.0.1"></script>
+  <script src="app.js?v=1.0.2"></script>
 </body>
 </html>
